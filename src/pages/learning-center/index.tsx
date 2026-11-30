@@ -1,4 +1,4 @@
-import { useMemo, useState } from 'react'
+import { useEffect, useMemo, useState } from 'react'
 import { useRouter } from 'next/router'
 import Image from 'next/image'
 import FooterDev from '@/components/FooterDev/FooterDev'
@@ -17,6 +17,13 @@ const LearningCenterPage = () => {
     const [selectedTopic, setSelectedTopic] = useState('All')
     const [selectedResourceType, setSelectedResourceType] = useState('All')
     const [inputValue, setInputValue] = useState('')
+
+    // Prefill the search from ?q= (the 404 page's search box submits here).
+    useEffect(() => {
+        if (!router.isReady) return
+        const q = router.query.q
+        if (typeof q === 'string' && q.trim()) setInputValue(q)
+    }, [router.isReady, router.query.q])
 
     const filteredByBoth = useMemo(
         () => getFilteredData(LEARNING_CENTER_DATA, selectedTopic, selectedResourceType, inputValue),

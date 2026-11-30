@@ -1,11 +1,17 @@
 export interface PageMetadata {
   title: string;
   description?: string;
+  // Keeps the page out of search results (it should also be excluded in next-sitemap.config.js).
+  noindex?: boolean;
 }
 
 // Keyed by router.pathname (the file-based route, e.g. "/case-study/gorgias").
 // Pages not listed here fall back to the site-wide default title/description in _app.tsx.
 export const PAGE_METADATA: Record<string, PageMetadata> = {
+  "/404": {
+    title: "Page Not Found | OpenMetadata",
+    noindex: true,
+  },
   "/community": {
     title: "Meet & Greet on Slack | OpenMetadata",
   },
@@ -32,12 +38,15 @@ export const PAGE_METADATA: Record<string, PageMetadata> = {
   },
   "/resources/webinar/carrefour-brasil-spotlight/ty-video": {
     title: "Carrefour Brasil's Data Journey with OpenMetadata",
+    noindex: true,
   },
   "/resources/webinar/data-culture/ty-video": {
     title: "Data Culture with Uber's Former Chief Architect | Access",
+    noindex: true,
   },
   "/resources/webinar/gorgias-spotlight/ty-video": {
     title: "Gorgias Data Management Journey with OpenMetadata | Access",
+    noindex: true,
   },
   "/case-study/aspire": {
     title: "Aspire Builds a Trusted Metadata Foundation With OpenMetadata",
