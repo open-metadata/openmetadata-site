@@ -1,11 +1,13 @@
+import YoutubeEmbed from "@/components/common/YouTubeEmbed";
+
 const TyHeader = ({
   header,
   description,
-  videoSrc,
+  videoId,
 }: {
   header: string;
   description: string;
-  videoSrc: string;
+  videoId: string;
 }) => {
   return (
     <div className="text-center lg:text-left xl:col-span-2">
@@ -18,14 +20,7 @@ const TyHeader = ({
       <p className="text-[#292929] tracking-[-0.02em] md:text-lg">
         {description}
       </p>
-      <div className="mt-12 relative pb-[56.25%] h-0">
-        <iframe
-          className="absolute top-0 left-0 w-full h-full"
-          src={videoSrc}
-          title="YouTube video player"
-          allowFullScreen
-        ></iframe>
-      </div>
+      <YoutubeEmbed videoId={videoId} title={header} className="mt-12" />
     </div>
   );
 };

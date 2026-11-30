@@ -340,10 +340,10 @@ For full release history: https://github.com/open-metadata/OpenMetadata/releases
 - Blog: https://blog.open-metadata.org/
 
 ### For Developers
-- Python SDK: https://docs.open-metadata.org/
-- REST API: https://docs.open-metadata.org/
+- Python SDK: https://docs.open-metadata.org/latest/sdk/python
+- REST API: https://docs.open-metadata.org/latest/main-concepts/metadata-standard/apis
 - AI SDK (MCP + LangChain): https://github.com/open-metadata/ai-sdk
-- Connector Development: https://docs.open-metadata.org/
+- Connector Development: https://docs.open-metadata.org/latest/developers/contribute/developing-a-new-connector
 - Contributing Guide: https://github.com/open-metadata/OpenMetadata/blob/main/CONTRIBUTING.md
 
 ### Company (Collate)

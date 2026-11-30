@@ -1,5 +1,6 @@
 import Image from "next/image";
 import ParamLink from "../ParamLink";
+import YoutubeEmbed from "../common/YouTubeEmbed";
 
 interface CustomerHeaderProps {
     customerHeader: {
@@ -51,16 +52,13 @@ const CustomerHeader = ({ customerHeader, highlights }: CustomerHeaderProps) => 
                             height={500}
                             className="rounded-lg"
                         />
-                ) : (
-                        <div className="relative w-full aspect-video">
-                            <iframe
-                                className="absolute top-0 left-0 w-full h-full rounded-lg"
-                                src={`https://www.youtube.com/embed/${customerHeader.videoUrl}`}
-                                title="YouTube video player"
-                                allowFullScreen
-                            ></iframe>
-                        </div>
-                    )}
+                ) : customerHeader?.videoUrl ? (
+                        <YoutubeEmbed
+                            videoId={customerHeader.videoUrl}
+                            title={customerHeader.title}
+                            className="rounded-lg overflow-hidden"
+                        />
+                    ) : null}
                 </div>
             </div>
             <div className="grid gap-y-12 mt-[40px] text-[#292929] text-[18px] sm:text-[20px] sm:grid-cols-2 lg:gap-y-0 lg:gap-3 lg:grid-cols-5">

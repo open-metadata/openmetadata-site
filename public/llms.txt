@@ -49,10 +49,10 @@ No Kafka. No graph database. OpenMetadata uses PostgreSQL/MySQL + Elasticsearch 
 
 ## For Developers
 
-- [Python SDK](https://docs.open-metadata.org/) — Programmatic metadata management
-- [REST API](https://docs.open-metadata.org/) — Full CRUD for all entity types
+- [Python SDK](https://docs.open-metadata.org/latest/sdk/python) — Programmatic metadata management
+- [REST API](https://docs.open-metadata.org/latest/main-concepts/metadata-standard/apis) — Full CRUD for all entity types
 - [AI SDK](https://github.com/open-metadata/ai-sdk) — Build AI agents with catalog context (MCP + LangChain)
-- [Connector Development](https://docs.open-metadata.org/) — Build custom connectors
+- [Connector Development](https://docs.open-metadata.org/latest/developers/contribute/developing-a-new-connector) — Build custom connectors
 - [Contributing Guide](https://github.com/open-metadata/OpenMetadata/blob/main/CONTRIBUTING.md)
 
 ## Comparisons
