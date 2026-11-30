@@ -14,27 +14,48 @@ export const PAGE_METADATA: Record<string, PageMetadata> = {
   },
   "/community": {
     title: "Meet & Greet on Slack | OpenMetadata",
+    description:
+      "Join 13,000+ members of the OpenMetadata community on Slack, attend community meetings and meetups, and watch spotlights from teams like FDNY and Wix.",
   },
   "/datacontracts": {
     title: "Build Collaborative Data Contracts in Open-Source with OpenMetadata",
+    description:
+      "Define, enforce and monitor data contracts in the OpenMetadata UI, covering schema, semantics and data quality tests, so data producers and consumers stay aligned.",
   },
   "/events": {
     title: "OpenMetadata Community Events Calendar",
+    description:
+      "Find upcoming OpenMetadata meetups, webinars and community events, and watch recordings of past sessions, release previews and feature demos.",
+  },
+  "/product-updates": {
+    title: "Product Updates | OpenMetadata",
+    description:
+      "Stay updated with the latest features, improvements, and changes in OpenMetadata",
   },
   "/mcp": {
     title: "OpenMetadata: Now with MCP Server",
+    description:
+      "OpenMetadata's built-in MCP server lets Claude, Cursor and other MCP clients read and act on your metadata, using the same roles and policies as the OpenMetadata APIs.",
   },
   "/case-studies": {
     title: "Success Stories & Case Studies | OpenMetadata",
+    description:
+      "See how OpenAI, Yelp, Rakuten, Carrefour and other teams use OpenMetadata for data discovery, governance, data quality and AI-ready context.",
   },
   "/learning-center": {
     title: "Learning Center | OpenMetadata",
+    description:
+      "Guides on metadata management, search, automation and platforms, plus comparisons such as OpenMetadata vs DataHub, from the OpenMetadata team.",
   },
   "/learning-center/[...params]": {
     title: "Learning Center | OpenMetadata",
+    description:
+      "Guides on metadata management, search, automation and platforms, plus comparisons such as OpenMetadata vs DataHub, from the OpenMetadata team.",
   },
   "/resources/webinar/carrefour-brasil-spotlight": {
     title: "Carrefour Brasil's Data Journey with OpenMetadata | Access",
+    description:
+      "Watch Carrefour Brasil's data team share how they run data governance, certification and quality tests with OpenMetadata, from the January 2025 community meeting.",
   },
   "/resources/webinar/carrefour-brasil-spotlight/ty-video": {
     title: "Carrefour Brasil's Data Journey with OpenMetadata",
@@ -54,10 +75,17 @@ export const PAGE_METADATA: Record<string, PageMetadata> = {
   },
   "/case-study/carrefour-brazil": {
     title: "Carrefour Brazil: Data Governance Success with OpenMetadata",
+    description:
+      "See how Carrefour Brazil, the country's largest retailer, reached 500 active users in a year and standardized 300 glossary terms across 700+ tables with OpenMetadata.",
   },
   "/case-study/ednon": {
     title: "Ednon Eliminated Data Silos for 80+ Municipalities with OpenMetadata",
     description: "See how Ednon deployed OpenMetadata to help Deputación da Coruña catalog 1,400+ assets, improve documentation 40+ PP, and implement governance for millions of citizens.",
+  },
+  "/case-study/fdny": {
+    title: "FDNY: Governing Mission-Critical Data with OpenMetadata",
+    description:
+      "Learn how the Fire Department of New York used OpenMetadata to convert 30 years of Oracle data into an AI-ready semantic layer, connected to Claude via MCP for natural-language analytics across 15,000+ active fire and EMS personnel records.",
   },
   "/case-study/forter": {
     title: "Forter Scaled Metadata for Enterprise Fraud Prevention",
@@ -69,6 +97,8 @@ export const PAGE_METADATA: Record<string, PageMetadata> = {
   },
   "/case-study/gorgias": {
     title: "Gorgias: Data Discovery Automation with OpenMetadata",
+    description:
+      "See how Gorgias cataloged 45K+ data assets across 1,400+ dbt models and 5+ PB of daily processing with OpenMetadata, adding Slack-based AI discovery for analysts.",
   },
   "/case-study/indrive": {
     title: "inDrive Scales Global Data Governance with OpenMetadata",
@@ -89,6 +119,11 @@ export const PAGE_METADATA: Record<string, PageMetadata> = {
   "/case-study/openai": {
     title: "How OpenAI Built a Self-Service AI Data Agent on OpenMetadata",
     description: "See how OpenAI's Data Productivity team built Kepler, an internal AI data agent serving 3,500+ employees, on OpenMetadata as the open context layer. Repeat queries dropped from 22 minutes to under 90 seconds.",
+  },
+  "/case-study/rakuten": {
+    title: "Rakuten Unifies Its Data Catalog and Prepares for AI Agents with OpenMetadata",
+    description:
+      "See how Rakuten is unifying fractured data catalogs across its 70+ services on OpenMetadata, with dataset discovery projected to drop from 2-3 months to under an hour.",
   },
   "/case-study/solocal": {
     title: "Solocal Delivers Trusted Analytics to 260K+ Local Businesses with OpenMetadata",

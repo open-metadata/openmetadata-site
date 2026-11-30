@@ -219,20 +219,6 @@ const ProductUpdates = ({ versions, versionData }: ProductUpdatesProps) => {
   return (
     <div className="flex flex-col min-h-screen">
       <Head>
-        <title>Product Updates | OpenMetadata</title>
-        <meta
-          name="description"
-          content="Stay updated with the latest features, improvements, and changes in OpenMetadata"
-        />
-        <meta property="og:title" content="Product Updates | OpenMetadata" />
-        <meta
-          property="og:description"
-          content="Stay updated with the latest features, improvements, and changes in OpenMetadata"
-        />
-        <link
-          rel="canonical"
-          href="https://open-metadata.org/product-updates"
-        />
         <link
           rel="alternate"
           type="application/rss+xml"
