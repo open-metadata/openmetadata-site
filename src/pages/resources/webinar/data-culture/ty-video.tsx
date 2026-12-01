@@ -12,7 +12,7 @@ const DataCultureTy = () => {
             <TyHeader
               header="Data Culture Best Practices with OpenMetadata"
               description="Learnings and Insights from the former Chief Data Architect of Uber"
-              videoSrc="https://www.youtube.com/embed/lOQepnTdA58?si=6wF5K6BV14wasqAh"
+              videoId="lOQepnTdA58"
             />
             <ResourceGallery data={TY_PAGE_DATA_CULTURE} />
           </div>

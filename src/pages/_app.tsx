@@ -8,7 +8,7 @@ import { useRouter } from "next/router";
 import CookieModal from "@/components/CookieModal";
 import Layout from "@/components/Layout/Layout";
 import metropolis from "@/fonts/metropolis";
-import { PAGE_METADATA } from "@/constants/pageMetadata";
+import { PAGE_METADATA, PageMetadata } from "@/constants/pageMetadata";
 
 const GTM_ID = "GTM-554C968W";
 // GTM waits for the first interaction (or the fallback timer) so its tags stay off the initial load.
@@ -47,7 +47,10 @@ export default function App({ Component, pageProps }: AppProps) {
     setStoredCookie(choice);
   };
 
-  const pageMeta = PAGE_METADATA[router.pathname];
+  // A page's getStaticProps can return `meta` (e.g. from article frontmatter); otherwise the
+  // static PAGE_METADATA entry for the route applies, then the site-wide defaults.
+  const pageMeta: PageMetadata | undefined =
+    pageProps.meta ?? PAGE_METADATA[router.pathname];
   const pageTitle = pageMeta?.title ?? DEFAULT_TITLE;
   const pageDescription = pageMeta?.description ?? DEFAULT_DESCRIPTION;
 
@@ -120,6 +123,7 @@ export default function App({ Component, pageProps }: AppProps) {
           content="width=device-width, initial-scale=1, shrink-to-fit=no"
         />
         <meta name="description" content={pageDescription} />
+        {pageMeta?.noindex && <meta name="robots" content="noindex, follow" />}
         <meta
           name="keywords"
           content="open source data catalog, #1 open source data catalog, enterprise data catalog, AI data catalog, data governance, data lineage, data quality, data discovery, metadata management, metadata platform, data intelligence platform, knowledge graph, data observability, GraphRAG, AI-ready data, open metadata standard, semantic data catalog, open source context layer, AI context layer, semantic context graph, context layer for AI agents"
@@ -128,14 +132,8 @@ export default function App({ Component, pageProps }: AppProps) {
         <meta name="publisher" content="Collate" />
 
         {/* Open Graph tags start  */}
-        <meta
-          property="og:title"
-          content="OpenMetadata: #1 Open Source Context Layer"
-        />
-        <meta
-          property="og:description"
-          content="OpenMetadata is the open-source AI context layer — powered by metadata, semantics, and memory that give people and AI a shared, rich understanding of your data. Built by the founders of Apache Hadoop, Apache Atlas, and Uber Databook. The unified platform for data cataloging, discovery, quality, observability, governance, lineage, collaboration &amp; more."
-        />
+        <meta property="og:title" content={pageTitle} />
+        <meta property="og:description" content={pageDescription} />
         <meta
           property="og:image"
           content="https://open-metadata.org/assets/favicon.png"
@@ -146,14 +144,8 @@ export default function App({ Component, pageProps }: AppProps) {
         {/* Twitter Card start */}
         <meta name="twitter:card" content="summary" />
         <meta name="twitter:site" content="https://open-metadata.org" />
-        <meta
-          name="twitter:title"
-          content="OpenMetadata: #1 Open Source Context Layer"
-        />
-        <meta
-          name="twitter:description"
-          content="OpenMetadata is the open-source AI context layer — powered by metadata, semantics, and memory that give people and AI a shared, rich understanding of your data. Built by the founders of Apache Hadoop, Apache Atlas, and Uber Databook. The unified platform for data cataloging, discovery, quality, observability, governance, lineage, collaboration &amp; more."
-        />
+        <meta name="twitter:title" content={pageTitle} />
+        <meta name="twitter:description" content={pageDescription} />
         <meta
           name="twitter:image"
           content="https://open-metadata.org/assets/favicon.png"

@@ -12,7 +12,7 @@ const GorgiasTy = () => {
             <TyHeader
               header="Gorgias Community Spotlight:"
               description="Data Management Learnings with OpenMetadata on Data Asset Discovery, Source Coverage, and Data Assistance."
-              videoSrc="https://www.youtube.com/embed/EgPed_N5fQk?si=znq3dfAz-wAMAD8J"
+              videoId="EgPed_N5fQk"
             />
             <ResourceGallery data={TY_PAGE_GORGIAS} />
           </div>

@@ -1,5 +1,25 @@
 [
   {
+    "version": "v2.1.1",
+    "date": "Released on 25th November 2026",
+    "hasFeatures": false
+  },
+  {
+    "version": "v2.1.0",
+    "date": "Released on 23rd November 2026",
+    "hasFeatures": true
+  },
+  {
+    "version": "v2.0.10",
+    "date": "Released on 25th November 2026",
+    "hasFeatures": false
+  },
+  {
+    "version": "v1.13.7",
+    "date": "Released on 25th November 2026",
+    "hasFeatures": false
+  },
+  {
     "version": "v2.0.9",
     "date": "Released on 20th November 2026",
     "hasFeatures": false

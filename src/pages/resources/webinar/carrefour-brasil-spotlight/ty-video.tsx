@@ -12,7 +12,7 @@ const CarrefourTy = () => {
             <TyHeader
               header="Carrefour Brasil Community Spotlight:"
               description="How OpenMetadata Transforms Data Governance, Quality, and Observability into Actionable Insights."
-              videoSrc="https://www.youtube.com/embed/Un5Sf2hCCrw?si=D54dnczT7mkmBNwu"
+              videoId="Un5Sf2hCCrw"
             />
             <ResourceGallery data={TY_PAGE_CARREFOUR} />
           </div>
