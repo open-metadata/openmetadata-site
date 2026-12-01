@@ -1,3 +1,4 @@
+import { CATEGORY_LIST } from '@/constants/learningCenter.constant'
 import { textToSlug } from './slugUtils'
 
 export interface LearningCenterItem {
@@ -16,6 +17,36 @@ export const buildLearningCenterPath = (topic: string, resource: string, page = 
     if (resource && resource !== 'All') path += `/resource/${textToSlug(resource)}`
     if (page > 1) path += `/page/${page}`
     return path
+}
+
+export interface LearningCenterFilters {
+    topic: string
+    resource: string
+    page: number
+}
+
+const TOPICS = CATEGORY_LIST.find((c) => c.header === 'Topics')?.items ?? []
+const RESOURCE_TYPES = CATEGORY_LIST.find((c) => c.header === 'Resource Types')?.items ?? []
+
+// The reverse of buildLearningCenterPath: reads the segments after /learning-center
+// (topic/<slug>/resource/<slug>/page/<n>, each optional, in that order).
+// Returns null for anything else, e.g. unknown values, repeated parts or "topic/x.md.md".
+export const parseLearningCenterPath = (segments: string[]): LearningCenterFilters | null => {
+    const filters: LearningCenterFilters = { topic: 'All', resource: 'All', page: 1 }
+    const rest = [...segments]
+    const take = (key: string, read: (value: string) => string | number | null) => {
+        if (rest[0] !== key) return true
+        const value = read(rest[1] ?? '')
+        rest.splice(0, 2)
+        if (value === null) return false
+        Object.assign(filters, { [key]: value })
+        return true
+    }
+    const ok =
+        take('topic', (slug) => TOPICS.find((t) => textToSlug(t) === slug) ?? null) &&
+        take('resource', (slug) => RESOURCE_TYPES.find((r) => textToSlug(r) === slug) ?? null) &&
+        take('page', (n) => (/^[1-9]\d*$/.test(n) ? Number(n) : null))
+    return ok && rest.length === 0 ? filters : null
 }
 
 export const getFilteredData = (

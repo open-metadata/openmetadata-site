@@ -3,6 +3,8 @@ export interface PageMetadata {
   description?: string;
   // Keeps the page out of search results (it should also be excluded in next-sitemap.config.js).
   noindex?: boolean;
+  // Canonical path when the route serves several URLs that should rank as one page.
+  canonical?: string;
   // Social preview image (og:image, twitter:image) and the Article image in structured data.
   image?: string;
   // Short name for this page's breadcrumb; defaults to the title without its " | ..." suffix.
@@ -50,15 +52,12 @@ export const PAGE_METADATA: Record<string, PageMetadata> = {
     description:
       "See how OpenAI, Yelp, Rakuten, Carrefour and other teams use OpenMetadata for data discovery, governance, data quality and AI-ready context.",
   },
-  "/learning-center": {
+  // Also serves the filter URLs (/topic/..., /resource/..., /page/...), which share this title and H1.
+  "/learning-center/[[...params]]": {
     title: "Learning Center | OpenMetadata",
     description:
       "Guides on metadata management, search, automation and platforms, plus comparisons such as OpenMetadata vs DataHub, from the OpenMetadata team.",
-  },
-  "/learning-center/[...params]": {
-    title: "Learning Center | OpenMetadata",
-    description:
-      "Guides on metadata management, search, automation and platforms, plus comparisons such as OpenMetadata vs DataHub, from the OpenMetadata team.",
+    canonical: "/learning-center",
   },
   "/resources/webinar/carrefour-brasil-spotlight": {
     title: "Carrefour Brasil's Data Journey with OpenMetadata | Access",
