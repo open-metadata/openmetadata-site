@@ -3,6 +3,7 @@ title: 'Metadata Search: How It Works, Types & Best Practices'
 description: Metadata search finds information based on data describing other data (titles, authors, tags, lineage), rather than searching within the content itself.
 cluster: Metadata Management
 image: /assets/learning-center/banner/metadata-search.webp
+date: '2026-07-06'
 ---
 
 # Metadata Search: How It Works, Types & Best Practices
