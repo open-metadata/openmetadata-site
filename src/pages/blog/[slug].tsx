@@ -1,8 +1,11 @@
 import { GetStaticPaths, GetStaticProps } from "next";
 import Image from "next/image";
+import { useRef } from "react";
+import { useHideBrokenImages } from "@/hooks/useHideBrokenImages";
 import FooterDev from "@/components/FooterDev/FooterDev";
 import ParamLink from "@/components/ParamLink";
 import BlogMeta from "@/components/blog/BlogMeta";
+import CoverImage from "@/components/blog/CoverImage";
 import KeepReading from "@/components/blog/KeepReading";
 import LeftPanel from "@/components/blog/LeftPanel";
 import StructuredData from "@/components/blog/StructuredData";
@@ -13,12 +16,12 @@ import {
   HASHNODE_POST_QUERY,
 } from "@/constants/blog.constants";
 import { BlogPostDetails, getPostBySlug, getPosts } from "@/lib/hashnode";
-import { extractH2s, renderBlogMarkdown } from "@/utils/blogMarkdown";
+import { TocItem, renderBlogPost } from "@/utils/blogMarkdown";
 
 interface Props {
   post: BlogPostDetails;
   html: string;
-  toc: { title: string; id: string }[];
+  toc: TocItem[];
   link: string;
   host: string;
 }
@@ -58,12 +61,13 @@ export const getStaticProps: GetStaticProps<Props> = async ({ params }) => {
   try {
     const post = await getPostBySlug(slug);
     if (!post) return { notFound: true, revalidate: 60 };
+    const { html, toc } = renderBlogPost(post.markdown);
 
     return {
       props: {
         post,
-        html: renderBlogMarkdown(post.markdown),
-        toc: extractH2s(post.markdown),
+        html,
+        toc,
         link: `/blog/${slug}`,
         host: BLOG_SITE_HOST,
       },
@@ -75,10 +79,19 @@ export const getStaticProps: GetStaticProps<Props> = async ({ params }) => {
   }
 };
 
+// Fixed time zone so the server render and the reader's browser agree (no hydration mismatch).
 const fmtDate = (iso: string) =>
-  new Date(iso).toLocaleDateString("en-US", { year: "numeric", month: "short", day: "numeric" });
+  new Date(iso).toLocaleDateString("en-US", {
+    year: "numeric",
+    month: "short",
+    day: "numeric",
+    timeZone: "UTC",
+  });
 
 const BlogPostPage = ({ post, html, toc, link, host }: Props) => {
+  const bodyRef = useRef<HTMLDivElement>(null);
+  useHideBrokenImages(bodyRef, html);
+
   const title = `${post.seo?.title || post.title} | ${BLOG_TITLE}`;
   const description = post.seo?.description || undefined;
 
@@ -115,7 +128,7 @@ const BlogPostPage = ({ post, html, toc, link, host }: Props) => {
       <StructuredData data={structuredData} />
 
       <header className="bg-gradient-to-t from-[#f2edfd] to-white mt-9 md:mt-16">
-        <div className="max-w-[1440px] mx-auto px-6 md:px-10 xl:px-16 py-16 grid gap-8 md:grid-cols-2 items-center">
+        <div className="max-w-[1440px] mx-auto px-6 md:px-10 xl:px-16 pt-32 pb-24 grid gap-8 md:grid-cols-2 items-center">
           <div>
             <nav className="flex gap-4 text-gray-500 items-center text-sm" aria-label="Breadcrumb">
               <ParamLink
@@ -138,25 +151,32 @@ const BlogPostPage = ({ post, html, toc, link, host }: Props) => {
               {post.readTimeInMinutes ? ` · ${post.readTimeInMinutes} min read` : ""}
             </div>
             {post.author && (
-              <div className="flex items-center gap-3 mt-5">
+              <div className="flex items-center gap-2 mt-4">
                 {post.author.profilePicture && (
                   <Image
                     src={post.author.profilePicture}
                     alt={post.author.name}
-                    width={48}
-                    height={48}
+                    width={32}
+                    height={32}
                     className="rounded-full"
                   />
                 )}
-                <span className="text-xl font-semibold text-black">{post.author.name}</span>
+                <span className="text-lg font-medium text-black">{post.author.name}</span>
               </div>
             )}
           </div>
-          {post.coverImage && (
-            <div className="relative w-full aspect-[600/350]">
-              <Image src={post.coverImage} alt={post.title} fill className="object-cover rounded-md" />
-            </div>
-          )}
+          {/* Fixed 1.91:1 box (Hashnode's standard cover size) reserves the space before
+              the image loads, so the header doesn't shift. object-contain shows covers
+              of any other shape in full; posts with no cover get the logo placeholder. */}
+          <div className="relative w-full aspect-[1.91/1]">
+            <CoverImage
+              src={post.coverImage}
+              alt={post.title}
+              sizes="(min-width: 768px) 50vw, 100vw"
+              priority
+              className="rounded-md"
+            />
+          </div>
         </div>
       </header>
 
@@ -167,12 +187,16 @@ const BlogPostPage = ({ post, html, toc, link, host }: Props) => {
 
         <article className="lg:col-span-5">
           {html ? (
-            <div className="max-w-none text-black" dangerouslySetInnerHTML={{ __html: html }} />
+            <div
+              ref={bodyRef}
+              className="max-w-none text-black"
+              dangerouslySetInnerHTML={{ __html: html }}
+            />
           ) : (
             <p className="text-center py-10 text-black">Post content not available</p>
           )}
           {post.tags.length > 0 && (
-            <div className="flex mt-10 gap-3 flex-wrap">
+            <div className="flex mt-4 gap-3 flex-wrap">
               {post.tags.map((t) => (
                 <ParamLink
                   key={t.slug}

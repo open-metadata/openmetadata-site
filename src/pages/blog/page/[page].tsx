@@ -8,13 +8,17 @@ import { useBlogSearch } from "@/hooks/useBlogSearch";
 import {
   BlogTag,
   FeaturedItem,
+  HashnodePostNode,
   SeriesNode,
   getBlogFilters,
   getFeaturedBlogPosts,
+  getPostsPage,
 } from "@/lib/hashnode";
 
 interface Props {
   currentPage: number;
+  initialPosts: HashnodePostNode[];
+  initialTotalPosts: number;
   featuredPosts: FeaturedItem[];
   boundaryCursor: string | null;
   skipCount: number;
@@ -41,10 +45,16 @@ export const getStaticProps: GetStaticProps<Props> = async (context) => {
       getFeaturedBlogPosts(),
       getBlogFilters(),
     ]);
+    // Render the page's posts here (ISR-cached) rather than fetching them in the
+    // browser after load, which took two more sequential round trips.
+    const { posts, totalDocuments } = await getPostsPage(pageNumber, boundaryCursor);
+    if (posts.length === 0) return { notFound: true, revalidate: 60 };
 
     return {
       props: {
         currentPage: pageNumber,
+        initialPosts: posts,
+        initialTotalPosts: Math.max(totalDocuments - skipCount, 0),
         featuredPosts,
         boundaryCursor,
         skipCount,
@@ -56,7 +66,8 @@ export const getStaticProps: GetStaticProps<Props> = async (context) => {
     };
   } catch (error) {
     console.error("Error fetching blog page data:", error);
-    return { notFound: true };
+    // Short revalidate so a Hashnode outage doesn't leave a cached 404 until the next deploy.
+    return { notFound: true, revalidate: 10 };
   }
 };
 
@@ -67,8 +78,8 @@ const BlogPage = (props: Props) => {
     {},
     props.currentPage,
     null,
-    [],
-    0,
+    props.initialPosts,
+    props.initialTotalPosts,
     {
       globalBoundaryCursor: props.boundaryCursor,
       skipCount: props.skipCount,

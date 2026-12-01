@@ -17,6 +17,10 @@ export const BLOG_POSTS_PER_PAGE = POST_COUNT_PER_PAGE;
 
 export const BLOG_POSTS_GRID_ID = "blog-posts";
 
+// Heading above the post grid ("Latest posts", tag name, ...). Page changes scroll here;
+// it carries scroll-mt-40 md:scroll-mt-32 to clear the fixed banner + navbar.
+export const BLOG_LIST_TOP_ID = "blog-list-top";
+
 export const HASHNODE_MAX_PAGE_SIZE = 50;
 
 export const POPULAR_TAG_COUNT = 8;
@@ -47,6 +51,21 @@ export const BLOG_TAG_LABEL_OVERRIDES: Record<string, string> = {
   sdk: "SDK",
   sql: "SQL",
 };
+
+// Cursor-only: used to skip earlier pages without downloading their posts.
+export const HASHNODE_POST_CURSOR_QUERY = () => `
+query PostCursor_${Date.now()}($after: String, $first: Int!) {
+  publication(host: "${HASHNODE_PUBLICATION_HOST}") {
+    posts(first: $first, after: $after) {
+      totalDocuments
+      pageInfo {
+        hasNextPage
+        endCursor
+      }
+    }
+  }
+}
+`;
 
 export const HASHNODE_POST_QUERY = () => `
 query Publication_${Date.now()}($after: String, $first: Int!) {

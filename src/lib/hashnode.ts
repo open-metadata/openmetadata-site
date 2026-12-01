@@ -4,7 +4,10 @@ import {
   HASHNODE_API_URL,
   HASHNODE_FEATURED_POSTS_QUERY,
   HASHNODE_MAX_PAGE_SIZE,
+  HASHNODE_POST_CURSOR_QUERY,
+  HASHNODE_POST_QUERY,
   HASHNODE_POST_TAGS_QUERY,
+  POST_COUNT_PER_PAGE,
   HASHNODE_SERIES_LIST,
   HASHNODE_SERIES_POST_IDS_QUERY,
   getHashnodePostDetailsQuery,
@@ -183,6 +186,41 @@ export const getFeaturedBlogPosts = async () => {
     featuredPosts: posts.map(toFeaturedItem),
     boundaryCursor: latestEdge?.cursor || null,
     skipCount: latestIndex === -1 ? 0 : latestIndex + 1,
+  };
+};
+
+// A 200 from Hashnode can still carry GraphQL `errors` and no data. Treat that as
+// a failure (throw) so callers don't mistake it for "no posts" and cache a 404.
+const postsConnection = (res: any) => {
+  const conn = res?.data?.publication?.posts;
+  if (!conn) {
+    throw new Error(`Hashnode returned no posts connection: ${JSON.stringify(res?.errors ?? res)}`);
+  }
+  return conn;
+};
+
+// One page of the main grid, for server rendering /blog/page/N. Posts before
+// `boundaryCursor` are the featured ones. Hashnode has no offset: earlier pages are
+// skipped with a cursor-only query, then the page itself is fetched (up to page 8
+// the skip fits in that same request).
+export const getPostsPage = async (page: number, boundaryCursor: string | null) => {
+  let after = boundaryCursor;
+  let skip = (page - 1) * POST_COUNT_PER_PAGE;
+
+  while (skip + POST_COUNT_PER_PAGE > HASHNODE_MAX_PAGE_SIZE) {
+    const first = Math.min(skip, HASHNODE_MAX_PAGE_SIZE);
+    const conn = postsConnection(await getPosts(HASHNODE_POST_CURSOR_QUERY(), { first, after }));
+    if (!conn.pageInfo?.hasNextPage) return { posts: [], totalDocuments: conn.totalDocuments ?? 0 };
+    after = conn.pageInfo.endCursor;
+    skip -= first;
+  }
+
+  const conn = postsConnection(
+    await getPosts(HASHNODE_POST_QUERY(), { first: skip + POST_COUNT_PER_PAGE, after })
+  );
+  return {
+    posts: (conn.edges || []).slice(skip).map((edge: { node: HashnodePostNode }) => edge.node),
+    totalDocuments: (conn.totalDocuments as number) ?? 0,
   };
 };
 

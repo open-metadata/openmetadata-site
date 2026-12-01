@@ -1,6 +1,7 @@
 import FeaturedArticles from "@/components/blog/FeaturedArticles";
 import BlogFilters from "@/components/blog/BlogFilters";
 import BlogPostList from "@/components/blog/BlogPostList";
+import { BLOG_LIST_TOP_ID } from "@/constants/blog.constants";
 import { BlogTag, FeaturedItem, HashnodePostNode, SeriesNode } from "@/lib/hashnode";
 
 interface SearchState {
@@ -58,7 +59,12 @@ const BlogListing = ({
         search={search}
       />
       <div className="w-full">
-        <h1 className="text-3xl text-black font-medium text-left leading-snug">{title}</h1>
+        <h1
+          id={BLOG_LIST_TOP_ID}
+          className="text-3xl text-black font-medium text-left leading-snug scroll-mt-40 md:scroll-mt-32"
+        >
+          {title}
+        </h1>
         <BlogPostList search={search} pagination={pagination} />
       </div>
     </div>

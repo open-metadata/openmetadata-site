@@ -47,8 +47,11 @@ export const getStaticProps: GetStaticProps<Props> = async () => {
   };
 
   try {
-    const filters = await getBlogFilters();
-    const { featuredPosts, boundaryCursor, skipCount } = await getFeaturedBlogPosts();
+    // Independent Hashnode calls — run together; only the posts query needs the featured cursor.
+    const [filters, { featuredPosts, boundaryCursor, skipCount }] = await Promise.all([
+      getBlogFilters(),
+      getFeaturedBlogPosts(),
+    ]);
     const postsRes = await getPosts(HASHNODE_POST_QUERY(), {
       first: POST_COUNT_PER_PAGE,
       after: boundaryCursor,

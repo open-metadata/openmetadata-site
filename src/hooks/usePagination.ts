@@ -1,6 +1,7 @@
 import { useEffect, useState } from "react";
 import { useRouter } from "next/router";
 import {
+  BLOG_LIST_TOP_ID,
   BLOG_POSTS_GRID_ID,
   HASHNODE_MAX_PAGE_SIZE,
   POST_COUNT_PER_PAGE,
@@ -8,6 +9,9 @@ import {
 import { HashnodePostNode, SeriesNode } from "@/lib/hashnode";
 
 let pendingGridHeight: number | null = null;
+// Module-level (like pendingGridHeight) because page changes can swap the page
+// component, so a ref would reset mid-navigation.
+let navToken = 0;
 
 type QueryName = "posts" | "postsByTag" | "seriesPosts";
 
@@ -107,9 +111,19 @@ export const usePagination = (
     }
   }, [initialPosts, initialTotalPosts, hasServerPage]);
 
+  // Page the user just clicked, shown (title, pagination) before the route
+  // change finishes, which can take seconds. Cleared once the URL catches up.
+  const [requestedPage, setRequestedPage] = useState<number | null>(null);
+  useEffect(() => setRequestedPage(null), [currentPage]);
+
   const finishPageChange = () => {
     pendingGridHeight = null;
     setGridMinHeight(null);
+  };
+
+  const cancelPageChange = () => {
+    setRequestedPage(null);
+    finishPageChange();
   };
 
   useEffect(() => {
@@ -150,27 +164,58 @@ export const usePagination = (
           : "/blog";
     const href = newPage === 1 ? basePath : `${basePath}/page/${newPage}`;
 
+    // Only the latest click may cancel or re-align: a newer push supersedes this one
+    // (resolving it with false), and must keep its loader/requested page.
+    const token = ++navToken;
+    const isLatest = () => token === navToken;
+
+    setRequestedPage(newPage);
     const grid = document.getElementById(BLOG_POSTS_GRID_ID);
     pendingGridHeight = grid?.offsetHeight || 0;
     setGridMinHeight(pendingGridHeight);
-    grid?.scrollIntoView({ behavior: "smooth", block: "start" });
+
+    // The heading's scroll-mt clears the fixed navbar.
+    const listTop = () =>
+      document.getElementById(BLOG_LIST_TOP_ID) ?? document.getElementById(BLOG_POSTS_GRID_ID);
+
+    // Scroll right away (the new route can take seconds: tag pages are SSR, and
+    // fallback pages fetch on first visit) so the click gets immediate feedback.
+    listTop()?.scrollIntoView({ behavior: "smooth", block: "start" });
 
     router
       .push(href, undefined, { scroll: false })
       .then((didNavigate) => {
-        if (!didNavigate) finishPageChange();
+        if (!isLatest()) return;
+        if (!didNavigate) {
+          cancelPageChange();
+          return;
+        }
+        // /blog -> /blog/page/2 swaps the page component and drops the featured
+        // section, so the heading can move. Re-align only if it is out of place.
+        const el = listTop();
+        if (!el) return;
+        const margin = parseFloat(getComputedStyle(el).scrollMarginTop) || 0;
+        if (Math.abs(el.getBoundingClientRect().top - margin) > 4) {
+          el.scrollIntoView({ behavior: "instant", block: "start" });
+        }
       })
-      .catch(finishPageChange);
+      .catch(() => {
+        if (isLatest()) cancelPageChange();
+      });
   };
 
-  const totalPages = Math.ceil(totalPosts / POST_COUNT_PER_PAGE);
+  const totalPages = Math.ceil(
+    (hasServerPage ? initialTotalPosts : totalPosts) / POST_COUNT_PER_PAGE
+  );
 
   return {
-    posts,
+    // Server-rendered pages read props directly: mirroring them into state via the
+    // effect above lags one paint, so back/forward briefly showed the previous page.
+    posts: hasServerPage ? initialPosts : posts,
     isFetching: isFetching || gridMinHeight !== null,
     gridMinHeight,
-    totalPosts,
-    currentPage,
+    totalPosts: hasServerPage ? initialTotalPosts : totalPosts,
+    currentPage: requestedPage ?? currentPage,
     totalPages,
     handlePageChange,
   };

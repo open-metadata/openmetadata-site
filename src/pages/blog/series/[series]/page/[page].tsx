@@ -46,7 +46,8 @@ export const getStaticProps: GetStaticProps<Props> = async ({ params }) => {
 
     const selectedSeriesData = filters.initialSeries.find((s: SeriesNode) => s.slug === seriesSlug);
     if (!selectedSeriesData) {
-      return { notFound: true };
+      // Expires: the series list can come back empty when Hashnode is down.
+      return { notFound: true, revalidate: 60 };
     }
 
     return {
@@ -63,7 +64,7 @@ export const getStaticProps: GetStaticProps<Props> = async ({ params }) => {
     };
   } catch (error) {
     console.error("Error fetching series page data:", error);
-    return { notFound: true };
+    return { notFound: true, revalidate: 10 };
   }
 };
 

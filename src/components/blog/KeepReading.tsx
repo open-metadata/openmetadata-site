@@ -57,7 +57,7 @@ const KeepReading = ({ series, slug }: { series: string | null; slug: string }) 
           View All
         </ParamLink>
       </div>
-      <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-6 mt-10">
+      <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-6 mt-4">
         {data.map((post) => (
           <BlogCard post={post} key={post.id} />
         ))}

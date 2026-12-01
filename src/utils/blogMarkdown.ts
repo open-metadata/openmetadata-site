@@ -1,10 +1,7 @@
-import { unified } from "unified";
-import remarkParse from "remark-parse";
+import { remark } from "remark";
 import remarkGfm from "remark-gfm";
-import remarkRehype from "remark-rehype";
-import rehypeRaw from "rehype-raw";
-import rehypeStringify from "rehype-stringify";
-import { visit } from "unist-util-visit";
+import remarkHtml from "remark-html";
+import { SKIP, visit } from "unist-util-visit";
 
 // Ported from the Collate site's utils/markdown.js + renderMarkdownToHtml.js.
 
@@ -32,28 +29,36 @@ export const preprocessMarkdown = (markdown: string): string => {
   return out;
 };
 
-export const extractH2s = (markdown: string): { title: string; id: string }[] => {
-  const re = /^## (.+)$/gm;
-  const out: { title: string; id: string }[] = [];
-  let m: RegExpExecArray | null;
-  while ((m = re.exec(markdown)) !== null) {
-    const title = m[1].trim().replace(/\*\*/g, "");
-    const id = generateSlug(title);
-    if (id) out.push({ title, id });
-  }
-  return out;
-};
+export interface TocItem {
+  title: string;
+  id: string;
+}
 
 const text = (node: any): string =>
-  !node ? "" : node.type === "text" ? node.value : node.children ? node.children.map(text).join("") : "";
+  !node
+    ? ""
+    : node.type === "text" || node.type === "inlineCode"
+      ? node.value
+      : node.children
+        ? node.children.map(text).join("")
+        : "";
 
-const addClass = (node: any, cls?: string) => {
-  if (cls && !node.properties.className) node.properties.className = cls.split(" ");
+// Styles are attached to the markdown tree as data.hProperties, which
+// remark-html copies onto the generated HTML elements.
+const setProps = (node: any, props: Record<string, unknown>) => {
+  node.data = node.data || {};
+  node.data.hProperties = { ...node.data.hProperties, ...props };
 };
 
+const addClass = (node: any, cls: string) => setProps(node, { className: cls.split(" ") });
+
+// GFM task lists already carry their own classes; leave those alone.
+const isTaskItem = (node: any) => typeof node.checked === "boolean";
+
 const STYLES: Record<string, string> = {
-  h2: "text-2xl font-bold mt-8 mb-4 scroll-mt-28 text-black",
-  h3: "text-xl font-semibold mt-6 mb-3 scroll-mt-28 text-black",
+  // scroll-mt clears the fixed banner + navbar; the banner wraps to more lines on small screens.
+  h2: "text-2xl font-bold mt-8 mb-4 scroll-mt-40 md:scroll-mt-32 text-black",
+  h3: "text-xl font-semibold mt-6 mb-3 scroll-mt-40 md:scroll-mt-32 text-black",
   p: "text-lg leading-8 my-4 text-black",
   a: "text-[#7147E8] underline",
   ul: "list-disc pl-6 my-4 space-y-2 text-lg",
@@ -65,37 +70,74 @@ const STYLES: Record<string, string> = {
   img: "max-h-[500px] w-auto h-auto block mx-auto rounded-lg my-4",
 };
 
-const applyStyles = () => (tree: any) => {
-  visit(tree, "element", (node: any, index: number | undefined, parent: any) => {
-    const tag = node.tagName;
-    if (tag === "h2" || tag === "h3") {
-      node.properties.id = generateSlug(text(node));
-      addClass(node, STYLES[tag]);
-    } else if (["p", "a", "ul", "ol", "li", "th", "td", "img"].includes(tag)) {
-      addClass(node, STYLES[tag]);
-      if (tag === "img") node.properties.loading = "lazy";
-    } else if (tag === "table") {
-      addClass(node, STYLES.table);
-      if (parent && typeof index === "number") {
-        parent.children[index] = {
-          type: "element",
-          tagName: "div",
-          properties: { className: ["overflow-x-scroll", "min-w-[320px]"] },
-          children: [node],
-        };
-      }
+// Collects the h2s into `toc` from the same walk that assigns heading ids, so TOC
+// links always match (headings inside code fences are code nodes, never seen here).
+const applyStyles = (toc: TocItem[]) => () => (tree: any) => {
+  const seen = new Map<string, number>();
+  const uniqueId = (base: string) => {
+    const n = seen.get(base) ?? 0;
+    seen.set(base, n + 1);
+    return n === 0 ? base : `${base}-${n}`;
+  };
+
+  visit(tree, (node: any) => {
+    switch (node.type) {
+      case "heading":
+        if (node.depth === 2 || node.depth === 3) {
+          const title = text(node).trim();
+          const base = generateSlug(title);
+          if (base) {
+            const id = uniqueId(base);
+            setProps(node, { id });
+            if (node.depth === 2) toc.push({ title, id });
+          }
+          addClass(node, STYLES[`h${node.depth}`]);
+        }
+        break;
+      case "paragraph":
+        addClass(node, STYLES.p);
+        break;
+      case "link":
+        addClass(node, STYLES.a);
+        break;
+      case "list":
+        if (!node.children.some(isTaskItem)) addClass(node, STYLES[node.ordered ? "ol" : "ul"]);
+        break;
+      case "listItem":
+        if (!isTaskItem(node)) addClass(node, STYLES.li);
+        break;
+      case "tableCell":
+        // th and td share the same classes.
+        addClass(node, STYLES.td);
+        break;
+      case "image":
+        addClass(node, STYLES.img);
+        setProps(node, { loading: "lazy" });
+        break;
     }
+  });
+
+  visit(tree, "table", (node: any, index: number | undefined, parent: any) => {
+    addClass(node, STYLES.table);
+    if (!parent || typeof index !== "number") return;
+    // Unknown nodes with data.hName render as that element around their children.
+    parent.children[index] = {
+      type: "tableWrapper",
+      data: { hName: "div", hProperties: { className: ["overflow-x-scroll", "min-w-[320px]"] } },
+      children: [node],
+    };
+    return [SKIP, index + 1];
   });
 };
 
-export const renderBlogMarkdown = (markdown: string): string =>
-  String(
-    unified()
-      .use(remarkParse)
+export const renderBlogPost = (markdown: string): { html: string; toc: TocItem[] } => {
+  const toc: TocItem[] = [];
+  const html = String(
+    remark()
       .use(remarkGfm)
-      .use(remarkRehype, { allowDangerousHtml: true })
-      .use(rehypeRaw)
-      .use(applyStyles)
-      .use(rehypeStringify, { allowDangerousHtml: true })
+      .use(applyStyles(toc))
+      .use(remarkHtml, { sanitize: false })
       .processSync(preprocessMarkdown(markdown))
   );
+  return { html, toc };
+};

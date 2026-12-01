@@ -4,7 +4,11 @@ import FooterDev from "@/components/FooterDev/FooterDev";
 import BlogFilters from "@/components/blog/BlogFilters";
 import BlogMeta from "@/components/blog/BlogMeta";
 import BlogPostList from "@/components/blog/BlogPostList";
-import { BLOG_SITE_HOST, HASHNODE_POST_BY_TAG_QUERY } from "@/constants/blog.constants";
+import {
+  BLOG_LIST_TOP_ID,
+  BLOG_SITE_HOST,
+  HASHNODE_POST_BY_TAG_QUERY,
+} from "@/constants/blog.constants";
 import { usePagination } from "@/hooks/usePagination";
 import { useBlogSearch } from "@/hooks/useBlogSearch";
 import { BlogTag, SeriesNode, getBlogFilters, getPosts, tagSlugToLabel } from "@/lib/hashnode";
@@ -36,7 +40,7 @@ export const getServerSideProps: GetServerSideProps<Props> = async (context) => 
     ]);
 
     const postsData = postsResponse?.data?.publication?.posts;
-    const isTagged = postsData?.edges[0]?.node.tags?.some((tag: { slug: string }) => tag.slug === slug);
+    const isTagged = postsData?.edges?.[0]?.node?.tags?.some((tag: { slug: string }) => tag.slug === slug);
     if (!isTagged) {
       return { notFound: true };
     }
@@ -83,7 +87,12 @@ const BlogTagPage = (props: Props) => {
           selectedTag={slug}
           search={search}
         />
-        <div className="text-lg text-gray-600 font-medium">Tags</div>
+        <div
+          id={BLOG_LIST_TOP_ID}
+          className="text-lg text-gray-600 font-medium scroll-mt-40 md:scroll-mt-32"
+        >
+          Tags
+        </div>
         <h1 className="text-4xl md:text-[52px] md:leading-[56px] text-black font-normal">
           {label}
         </h1>
