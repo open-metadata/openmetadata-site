@@ -59,7 +59,8 @@ export default function App({ Component, pageProps }: AppProps) {
   const pageTitle = pageMeta?.title ?? DEFAULT_TITLE;
   const pageDescription = pageMeta?.description ?? DEFAULT_DESCRIPTION;
 
-  const canonicalUrl = (pageProps.link ?? router.asPath).split("?")[0]
+  const canonicalUrl =
+    pageMeta?.canonical ?? (pageProps.link ?? router.asPath).split("?")[0]
   const markdownUrl =
     !canonicalUrl || canonicalUrl === "/"
       ? "https://open-metadata.org/index.md"

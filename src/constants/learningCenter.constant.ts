@@ -1,4 +1,4 @@
-import { LearningCenterItem } from '../utils/filterUtils'
+import type { LearningCenterItem } from '../utils/filterUtils'
 
 const IMAGE_PATH = '/assets/learning-center/banner'
 
