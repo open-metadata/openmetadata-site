@@ -53,7 +53,7 @@ const FeaturedArticles = ({ items, heading = "Featured" }: { items: FeaturedItem
             <div className={`text-2xl md:text-3xl lg:text-[34px] font-semibold tracking-[-0.01em] leading-snug ${titleHover}`}>
               {lead.title}
             </div>
-            <Cta label={lead.cta} className="mt-3 px-5 py-3 bg-[#f2edfd] rounded-[8px]" />
+            <Cta label={lead.cta} className="mt-3" />
           </div>
         </ParamLink>
 
