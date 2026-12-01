@@ -63,13 +63,19 @@ export const getStaticProps: GetStaticProps = async ({ params }) => {
         frontmatter.title ||
         slug.replace(/-/g, ' ').replace(/\b\w/g, (l: string) => l.toUpperCase())
 
+    // YAML reads an unquoted date as a Date object, which getStaticProps can't serialize.
+    const date: string | null =
+        frontmatter.date instanceof Date
+            ? frontmatter.date.toISOString().slice(0, 10)
+            : frontmatter.date || null
+
     return {
         props: {
             article: {
                 slug,
                 title,
                 description: frontmatter.description || null,
-                date: frontmatter.date || null,
+                date,
                 author: frontmatter.author || null,
                 cluster: frontmatter.cluster || '',
             },
@@ -78,7 +84,11 @@ export const getStaticProps: GetStaticProps = async ({ params }) => {
             link: `/learning-center/${slug}`,
             meta: {
                 title: `${title} | OpenMetadata Learning Center`,
+                breadcrumb: title,
+                schemaType: 'Article',
                 ...(frontmatter.description && { description: frontmatter.description }),
+                ...(frontmatter.image && { image: frontmatter.image }),
+                ...(date && { datePublished: date }),
             },
         },
         revalidate: 60 * 60,

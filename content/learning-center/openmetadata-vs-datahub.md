@@ -3,6 +3,7 @@ title: 'OpenMetadata vs DataHub: When Is OpenMetadata a Better Fit?'
 description: 'OpenMetadata ships quality monitoring, governance workflows, and access control in open source, while DataHub marks them Cloud-only. This guide compares cost, enterprise fit, licensing, and release velocity.'
 cluster: Data Catalog
 image: /assets/learning-center/banner/openmetadata-vs-datahub.webp
+date: '2026-11-10'
 ---
 
 # OpenMetadata vs DataHub: When Is OpenMetadata a Better Fit?

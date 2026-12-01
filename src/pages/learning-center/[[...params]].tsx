@@ -1,4 +1,4 @@
-import { useMemo, useState } from 'react'
+import { useEffect, useMemo, useState } from 'react'
 import { useRouter } from 'next/router'
 import { GetStaticPaths, GetStaticProps } from 'next'
 import Image from 'next/image'
@@ -6,114 +6,90 @@ import FooterDev from '@/components/FooterDev/FooterDev'
 import ParamLink from '@/components/ParamLink'
 import Filters from '@/components/learning-center/Filters'
 import { LEARNING_CENTER_DATA } from '@/constants/learningCenter.constant'
-import { getFilteredData, buildLearningCenterPath } from '@/utils/filterUtils'
+import {
+    LearningCenterFilters,
+    buildLearningCenterPath,
+    getFilteredData,
+    parseLearningCenterPath,
+} from '@/utils/filterUtils'
 import { getPageNumbers } from '@/utils/paginationUtils'
-import { slugToText } from '@/utils/slugUtils'
+
+// One page serves /learning-center and every filter URL under it
+// (/topic/<slug>, /resource/<slug>, /page/<n>). The URL is the only source of the filters,
+// so links, Back/Forward and reloads all show the same results.
 
 const PAGE_SIZE = 9
 
-function parseFilterParams(segments: string[]) {
-    let topic: string | null = null
-    let resource: string | null = null
-    let page = 1
+export const getStaticPaths: GetStaticPaths = async () => ({
+    paths: [{ params: { params: [] } }],
+    fallback: 'blocking',
+})
 
-    for (let i = 0; i < segments.length; i++) {
-        if (segments[i] === 'topic' && i + 1 < segments.length) {
-            topic = segments[++i]
-        } else if (segments[i] === 'resource' && i + 1 < segments.length) {
-            resource = segments[++i]
-        } else if (segments[i] === 'page' && i + 1 < segments.length) {
-            const parsed = parseInt(segments[++i], 10)
-            if (!isNaN(parsed) && parsed > 0) page = parsed
-        }
+export const getStaticProps: GetStaticProps<LearningCenterFilters> = async ({ params }) => {
+    const segments = (params?.params as string[] | undefined) ?? []
+    if (segments.length === 0) return { props: { topic: 'All', resource: 'All', page: 1 } }
+
+    const filters = parseLearningCenterPath(segments)
+    if (!filters) return { notFound: true }
+
+    const { topic, resource, page } = filters
+    const matches = getFilteredData(LEARNING_CENTER_DATA, topic, resource, '').length
+    if (page > Math.ceil(matches / PAGE_SIZE)) return { notFound: true }
+
+    // Only "/page/1": that's the base page.
+    if (topic === 'All' && resource === 'All' && page === 1) {
+        return { redirect: { destination: '/learning-center', permanent: true } }
     }
 
-    return { topic, resource, page }
+    return { props: filters }
 }
 
-export const getStaticPaths: GetStaticPaths = async () => {
-    return { paths: [], fallback: 'blocking' }
-}
-
-export const getStaticProps: GetStaticProps = async (context) => {
-    const segments = (context.params?.params as string[]) || []
-    const { topic, resource, page } = parseFilterParams(segments)
-
-    // Unknown segments with no topic/resource and no page — redirect to base
-    if (!topic && !resource && page === 1) {
-        return { redirect: { destination: '/learning-center', permanent: false } }
-    }
-
-    return {
-        props: {
-            initialTopic: topic ? slugToText(topic) : 'All',
-            initialResourceType: resource ? slugToText(resource) : 'All',
-            initialPage: page,
-        },
-    }
-}
-
-interface Props {
-    initialTopic: string
-    initialResourceType: string
-    initialPage: number
-}
-
-const LearningCenterFiltered = ({ initialTopic, initialResourceType, initialPage }: Props) => {
+const LearningCenter = (props: LearningCenterFilters) => {
     const router = useRouter()
+    // Filter changes use shallow routing (no server round trip), so read them from the URL.
+    const segments = router.query.params
+    const { topic, resource, page } =
+        parseLearningCenterPath(Array.isArray(segments) ? segments : []) ?? props
 
-    const [pageNumber, setPageNumber] = useState(initialPage)
-    const [selectedTopic, setSelectedTopic] = useState(initialTopic)
-    const [selectedResourceType, setSelectedResourceType] = useState(initialResourceType)
     const [inputValue, setInputValue] = useState('')
 
-    const filteredByBoth = useMemo(
-        () => getFilteredData(LEARNING_CENTER_DATA, selectedTopic, selectedResourceType, inputValue),
-        [selectedTopic, selectedResourceType, inputValue]
+    // Prefill the search from ?q= (the 404 page's search box submits here).
+    useEffect(() => {
+        if (!router.isReady) return
+        const q = router.query.q
+        if (typeof q === 'string' && q.trim()) setInputValue(q)
+    }, [router.isReady, router.query.q])
+
+    const filteredData = useMemo(
+        () => getFilteredData(LEARNING_CENTER_DATA, topic, resource, inputValue),
+        [topic, resource, inputValue]
     )
+    const totalPages = Math.ceil(filteredData.length / PAGE_SIZE)
+    const visiblePages = useMemo(() => getPageNumbers(page, totalPages), [page, totalPages])
+    const paginatedData = filteredData.slice((page - 1) * PAGE_SIZE, page * PAGE_SIZE)
 
-    const totalPages = useMemo(
-        () => Math.ceil(filteredByBoth.length / PAGE_SIZE),
-        [filteredByBoth]
-    )
-
-    const visiblePages = useMemo(
-        () => getPageNumbers(pageNumber, totalPages),
-        [pageNumber, totalPages]
-    )
-
-    const paginatedData = useMemo(() => {
-        const start = (pageNumber - 1) * PAGE_SIZE
-        return filteredByBoth.slice(start, start + PAGE_SIZE)
-    }, [filteredByBoth, pageNumber])
-
-    const updateUrl = (newTopic: string, newResourceType: string, newPage = 1) => {
-        router.push(buildLearningCenterPath(newTopic, newResourceType, newPage))
+    const goTo = (newTopic: string, newResource: string, newPage = 1, replace = false) => {
+        const path = buildLearningCenterPath(newTopic, newResource, newPage)
+        if (replace) router.replace(path, undefined, { shallow: true })
+        else router.push(path, undefined, { shallow: true })
     }
 
     const handleCategoryFilter = (category: string, categoryType: string) => {
-        if (categoryType === 'topic') {
-            setSelectedTopic(category)
-            setPageNumber(1)
-            updateUrl(category, selectedResourceType)
-        } else if (categoryType === 'resourceType') {
-            setSelectedResourceType(category)
-            setPageNumber(1)
-            updateUrl(selectedTopic, category)
-        } else if (category === 'All') {
-            setSelectedTopic('All')
-            setSelectedResourceType('All')
-            setPageNumber(1)
-            updateUrl('All', 'All')
-        }
+        if (categoryType === 'topic') goTo(category, resource)
+        else if (categoryType === 'resourceType') goTo(topic, category)
+        else if (category === 'All') goTo('All', 'All')
     }
 
     const handleInputChange = (input: string) => {
         setInputValue(input)
-        setPageNumber(1)
+        // A new search starts from the first page of its results.
+        if (page > 1) goTo(topic, resource, 1, true)
     }
 
-    const scrollToTop = () => {
+    const goToPage = (newPage: number) => {
+        if (newPage >= 1 && newPage <= totalPages && newPage !== page) {
+            goTo(topic, resource, newPage)
+        }
         window.scrollTo({ top: 240, behavior: 'smooth' })
     }
 
@@ -135,8 +111,8 @@ const LearningCenterFiltered = ({ initialTopic, initialResourceType, initialPage
                 <div className="max-w-[1440px] mx-auto px-6 md:px-10 xl:px-16 relative sm:top-[-60px]">
                     <div className="flex flex-col lg:flex-row gap-6 lg:gap-10">
                         <Filters
-                            selectedTopic={selectedTopic}
-                            selectedResourceType={selectedResourceType}
+                            selectedTopic={topic}
+                            selectedResourceType={resource}
                             handleCategoryFilter={handleCategoryFilter}
                             handleInputChange={handleInputChange}
                             inputValue={inputValue}
@@ -168,10 +144,10 @@ const LearningCenterFiltered = ({ initialTopic, initialResourceType, initialPage
                                                     </div>
                                                 </div>
                                                 <div className="px-2 pt-6 flex flex-col flex-grow">
-                                                    <div className="mb-3 text-gray-500">
+                                                    <div className="mb-3 text-[#484357] text-sm">
                                                         {item.cluster}
                                                     </div>
-                                                    <div className="text-lg pb-8 md:text-xl lg:text-2xl font-semibold tracking-[-0.01em] leading-[1.2] flex-grow text-black">
+                                                    <div className="text-lg pb-8 md:text-xl lg:text-2xl font-medium tracking-[-0.01em] leading-[1.2] flex-grow text-black">
                                                         {item.title}
                                                     </div>
                                                     <div className="mt-auto pt-4">
@@ -186,7 +162,7 @@ const LearningCenterFiltered = ({ initialTopic, initialResourceType, initialPage
                                         ))}
                                     </div>
                                     <div className="sr-only" aria-hidden="true">
-                                        {filteredByBoth.map((item) => (
+                                        {filteredData.map((item) => (
                                             <a
                                                 key={`seo-${item.id}`}
                                                 href={
@@ -206,20 +182,13 @@ const LearningCenterFiltered = ({ initialTopic, initialResourceType, initialPage
                                 </div>
                             )}
 
-                            {filteredByBoth.length > PAGE_SIZE && (
+                            {filteredData.length > PAGE_SIZE && (
                                 <div className="flex justify-end mt-16">
                                     <div className="inline-flex items-center bg-white border border-gray-300 rounded-[6px]">
                                         <button
                                             className="w-10 h-10 flex items-center justify-center disabled:opacity-40"
-                                            onClick={() => {
-                                                if (pageNumber > 1) {
-                                                    const newPage = pageNumber - 1
-                                                    setPageNumber(newPage)
-                                                    updateUrl(selectedTopic, selectedResourceType, newPage)
-                                                }
-                                                scrollToTop()
-                                            }}
-                                            disabled={pageNumber === 1}
+                                            onClick={() => goToPage(page - 1)}
+                                            disabled={page === 1}
                                         >
                                             <Image
                                                 src="/assets/icons/previous-arrow.svg"
@@ -229,44 +198,33 @@ const LearningCenterFiltered = ({ initialTopic, initialResourceType, initialPage
                                             />
                                         </button>
                                         <div className="w-px h-6 bg-gray-300" />
-                                        {visiblePages.map((page, index) =>
-                                            typeof page === 'number' ? (
+                                        {visiblePages.map((visiblePage, index) =>
+                                            typeof visiblePage === 'number' ? (
                                                 <button
-                                                    key={page}
-                                                    onClick={() => {
-                                                        setPageNumber(page)
-                                                        updateUrl(selectedTopic, selectedResourceType, page)
-                                                        scrollToTop()
-                                                    }}
+                                                    key={visiblePage}
+                                                    onClick={() => goToPage(visiblePage)}
                                                     className={`w-10 h-10 flex items-center justify-center text-base font-medium ${
-                                                        pageNumber === page
+                                                        page === visiblePage
                                                             ? 'bg-gray-100 text-[#7147E8]'
                                                             : 'bg-white text-gray-500 hover:bg-gray-50'
                                                     }`}
                                                 >
-                                                    {page}
+                                                    {visiblePage}
                                                 </button>
                                             ) : (
                                                 <span
                                                     key={`ellipsis-${index}`}
                                                     className="w-10 h-10 flex items-center justify-center bg-white text-sm text-gray-500"
                                                 >
-                                                    {page}
+                                                    {visiblePage}
                                                 </span>
                                             )
                                         )}
                                         <div className="w-px h-6 bg-gray-300" />
                                         <button
                                             className="w-10 h-10 flex items-center justify-center bg-white rounded-lg disabled:opacity-40"
-                                            onClick={() => {
-                                                if (pageNumber < totalPages) {
-                                                    const newPage = pageNumber + 1
-                                                    setPageNumber(newPage)
-                                                    updateUrl(selectedTopic, selectedResourceType, newPage)
-                                                }
-                                                scrollToTop()
-                                            }}
-                                            disabled={pageNumber === totalPages}
+                                            onClick={() => goToPage(page + 1)}
+                                            disabled={page === totalPages}
                                         >
                                             <Image
                                                 src="/assets/icons/next-arrow.svg"
@@ -287,4 +245,4 @@ const LearningCenterFiltered = ({ initialTopic, initialResourceType, initialPage
     )
 }
 
-export default LearningCenterFiltered
+export default LearningCenter
