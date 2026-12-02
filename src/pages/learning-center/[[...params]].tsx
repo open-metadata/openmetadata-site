@@ -138,6 +138,7 @@ const LearningCenter = (props: LearningCenterFilters) => {
                                                             src={item.image}
                                                             alt={item.title}
                                                             fill
+                                                            sizes="(min-width: 1280px) 360px, (min-width: 768px) 45vw, 100vw"
                                                             className="object-cover rounded-[6px]"
                                                             loading="eager"
                                                         />
