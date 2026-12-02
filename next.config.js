@@ -22,14 +22,6 @@ const nextConfig = {
           "https://github.com/open-metadata/OpenMetadata/security/advisories",
         permanent: true,
       },
-      // Retired addresses that still get visits.
-      {
-        // Earlier, misspelled name of /cve-list.
-        source: "/cev-list",
-        destination:
-          "https://github.com/open-metadata/OpenMetadata/security/advisories",
-        permanent: true,
-      },
       // Pages of the old static site (were in its sitemap).
       { source: "/index.html", destination: "/", permanent: true },
       { source: "/community.html", destination: "/community", permanent: true },
