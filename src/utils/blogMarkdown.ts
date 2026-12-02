@@ -1,3 +1,5 @@
+import { defaultSchema } from "hast-util-sanitize";
+import type { Schema } from "hast-util-sanitize";
 import { remark } from "remark";
 import remarkGfm from "remark-gfm";
 import remarkHtml from "remark-html";
@@ -14,27 +16,92 @@ export const generateSlug = (text: string): string =>
     .replace(/(^-+)|(-+$)/g, "")
     .trim();
 
-const youTubeIframe = (id: string) =>
-  `<div style="position:relative;width:100%;padding-bottom:56.25%;margin:20px 0"><iframe src="https://www.youtube.com/embed/${id}" style="position:absolute;top:0;left:0;width:100%;height:100%;border:0" frameborder="0" allowfullscreen></iframe></div>`;
+// Fenced code blocks (``` or ~~~, possibly unclosed) and inline code spans.
+const CODE =
+  /^ {0,3}(`{3,}|~{3,})[^\n]*\n[\s\S]*?(?:^ {0,3}\1[`~]*[ \t]*$|(?![\s\S]))|(`+)(?!`)[\s\S]*?[^`]\2(?!`)/gm;
 
-export const preprocessMarkdown = (markdown: string): string => {
-  let out = markdown.replace(/!\[([^\]]*)\]\(data:image\/[^;]+;base64,[^)]+\)/g, "");
-  // Hashnode image format: ![](url align="center") -> ![](url)
-  out = out.replace(/!\[([^\]]*)\]\(([^)]+)\s+align="[^"]*"\)/g, "![$1]($2)");
-  // Hashnode %[url] embeds: YouTube becomes a player; any other provider (X, CodePen,
-  // Loom, ...) becomes a plain link rather than leaking the literal %[...] text.
-  out = out.replace(/%\[(https?:\/\/[^\]\s]+)\]/g, (_m, url: string) => {
-    const id = youTubeId(url);
-    return id ? youTubeIframe(id) : `<${url}>`;
+// Applies `fn` to the prose only, so code samples (e.g. ones documenting Hashnode's
+// own syntax) render exactly as written.
+const outsideCode = (markdown: string, fn: (prose: string) => string) => {
+  let out = "";
+  let last = 0;
+  Array.from(markdown.matchAll(CODE)).forEach((match) => {
+    out += fn(markdown.slice(last, match.index)) + match[0];
+    last = match.index! + match[0].length;
   });
-  return out;
+  return out + fn(markdown.slice(last));
 };
+
+// Marks links that came from Hashnode %[url] embeds (see the link visitor below).
+const EMBED_TITLE = "hashnode-embed";
+
+// Hashnode syntax that isn't markdown has to be rewritten as text, before parsing.
+// Everything else is done on the parsed tree.
+const preprocessMarkdown = (markdown: string): string =>
+  outsideCode(markdown, (prose) =>
+    prose
+      // ![](url align="center") -> ![](url)
+      .replace(/!\[([^\]]*)\]\(([^)]+)\s+align="[^"]*"\)/g, "![$1]($2)")
+      // %[url] -> a link tagged as an embed
+      .replace(/%\[(https?:\/\/[^\]\s<>]+)\]/g, `[$1](<$1> "${EMBED_TITLE}")`)
+  );
 
 // watch?v=, youtu.be/, embed/, shorts/ and live/ URLs (IDs are 11 characters).
 const youTubeId = (url: string): string | null =>
   url.match(
     /^https?:\/\/(?:(?:www|m)\.)?(?:youtube\.com\/(?:watch\?(?:[^#]*&)?v=|embed\/|shorts\/|live\/)|youtu\.be\/)([\w-]{11})/
   )?.[1] ?? null;
+
+// 16:9 player. A span (styled as a block) so it is valid inside a paragraph.
+const youTubeEmbed = (id: string) => ({
+  type: "youtubeEmbed",
+  data: {
+    hName: "span",
+    hProperties: { className: ["block", "relative", "w-full", "pb-[56.25%]", "my-5"] },
+  },
+  children: [
+    {
+      type: "youtubeFrame",
+      data: {
+        hName: "iframe",
+        hProperties: {
+          src: `https://www.youtube.com/embed/${id}`,
+          title: "YouTube video",
+          allowFullScreen: true,
+          className: ["absolute", "inset-0", "w-full", "h-full", "border-0"],
+        },
+      },
+      children: [],
+    },
+  ],
+});
+
+// Post bodies are inserted into the page as HTML on the main site, so anything a
+// Hashnode author writes must not be able to run script there. GitHub's sanitize
+// schema, plus: our Tailwind classes on any element (the default only allows a few
+// fixed class names on ul/ol/li/code), unprefixed ids (TOC links target heading
+// ids), lazy images, and YouTube embed iframes only. Raw HTML in a post is dropped.
+const SANITIZE_SCHEMA: Schema = {
+  ...defaultSchema,
+  clobber: [],
+  tagNames: [...(defaultSchema.tagNames ?? []), "iframe"],
+  attributes: {
+    ...Object.fromEntries(
+      Object.entries(defaultSchema.attributes ?? {}).map(([tag, defs]) => [
+        tag,
+        [...defs.filter((d) => !(Array.isArray(d) && d[0] === "className")), "className"],
+      ])
+    ),
+    "*": [...(defaultSchema.attributes?.["*"] ?? []), "className"],
+    img: [...(defaultSchema.attributes?.img ?? []), "loading"],
+    iframe: [
+      ["src", /^https:\/\/www\.youtube\.com\/embed\/[\w-]{11}$/],
+      "title",
+      "allowFullScreen",
+      "className",
+    ],
+  },
+};
 
 export interface TocItem {
   title: string;
@@ -80,12 +147,33 @@ const STYLES: Record<string, string> = {
 // Collects the h2s into `toc` from the same walk that assigns heading ids, so TOC
 // links always match (headings inside code fences are code nodes, never seen here).
 const applyStyles = (toc: TocItem[]) => () => (tree: any) => {
-  const seen = new Map<string, number>();
+  // Every id handed out is reserved, including generated "-N" ones, so "Setup",
+  // "Setup", "Setup 1" get setup, setup-1, setup-1-1 (never two of the same).
+  const used = new Set<string>();
   const uniqueId = (base: string) => {
-    const n = seen.get(base) ?? 0;
-    seen.set(base, n + 1);
-    return n === 0 ? base : `${base}-${n}`;
+    let id = base;
+    for (let n = 1; used.has(id); n++) id = `${base}-${n}`;
+    used.add(id);
+    return id;
   };
+
+  // Inline base64 images bloat the page and aren't served by Hashnode's CDN.
+  visit(tree, "image", (node: any, index: number | undefined, parent: any) => {
+    if (!parent || typeof index !== "number" || !String(node.url).startsWith("data:")) return;
+    parent.children.splice(index, 1);
+    return index;
+  });
+
+  // %[url] embeds: YouTube becomes a player; any other provider (X, CodePen, Loom,
+  // ...) stays a plain link.
+  visit(tree, "link", (node: any, index: number | undefined, parent: any) => {
+    if (node.title !== EMBED_TITLE) return;
+    node.title = null;
+    const id = youTubeId(node.url);
+    if (!id || !parent || typeof index !== "number") return;
+    parent.children[index] = youTubeEmbed(id);
+    return [SKIP, index + 1];
+  });
 
   visit(tree, (node: any) => {
     switch (node.type) {
@@ -143,7 +231,7 @@ export const renderBlogPost = (markdown: string): { html: string; toc: TocItem[]
     remark()
       .use(remarkGfm)
       .use(applyStyles(toc))
-      .use(remarkHtml, { sanitize: false })
+      .use(remarkHtml, { sanitize: SANITIZE_SCHEMA })
       .processSync(preprocessMarkdown(markdown))
   );
   return { html, toc };

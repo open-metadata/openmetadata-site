@@ -9,9 +9,10 @@ import {
   HASHNODE_POST_QUERY,
   HASHNODE_POST_TAGS_QUERY,
   POST_COUNT_PER_PAGE,
+  HASHNODE_POST_BY_TAG_QUERY,
   HASHNODE_POST_DETAILS_QUERY,
   HASHNODE_SERIES_LIST,
-  HASHNODE_SERIES_POST_IDS_QUERY,
+  HASHNODE_SERIES_POSTS_QUERY,
   HASHNODE_SERIES_QUERY,
 } from "@/constants/blog.constants";
 
@@ -289,25 +290,54 @@ export const getBlogTags = async (): Promise<BlogTag[]> => {
   return tags;
 };
 
-export const getSeriesPostCount = async (seriesSlug: string): Promise<number> => {
-  let count = 0;
-  let after: string | null = null;
-
-  do {
-    const res = await getPosts(HASHNODE_SERIES_POST_IDS_QUERY(), {
-      seriesSlug,
-      first: HASHNODE_MAX_PAGE_SIZE,
-      after,
-    });
-    const posts = publicationOf(res).series?.posts;
-    if (!posts) break;
-
-    count += posts.edges.length;
-    after = posts.pageInfo.hasNextPage ? posts.pageInfo.endCursor : null;
-  } while (after);
-
-  return count;
+type PostsConnection = {
+  totalDocuments?: number;
+  pageInfo?: { hasNextPage?: boolean; endCursor?: string | null };
+  edges?: { node: HashnodePostNode }[];
 };
+
+// One page of a tag's or series' posts, for server rendering page N. Earlier pages
+// are skipped up to 50 posts per request (tags and series rarely need more than one).
+const getConnectionPage = async (
+  fetchConnection: (first: number, after: string | null) => Promise<PostsConnection>,
+  page: number
+) => {
+  let after: string | null = null;
+  let skip = (page - 1) * POST_COUNT_PER_PAGE;
+
+  while (skip + POST_COUNT_PER_PAGE > HASHNODE_MAX_PAGE_SIZE) {
+    const first = Math.min(skip, HASHNODE_MAX_PAGE_SIZE);
+    const conn = await fetchConnection(first, after);
+    if (!conn.pageInfo?.hasNextPage) return { posts: [], total: conn.totalDocuments ?? 0 };
+    after = conn.pageInfo.endCursor ?? null;
+    skip -= first;
+  }
+
+  const conn = await fetchConnection(skip + POST_COUNT_PER_PAGE, after);
+  return {
+    posts: (conn.edges || []).slice(skip).map((edge) => edge.node),
+    total: conn.totalDocuments ?? 0,
+  };
+};
+
+export const getTagPostsPage = (tagSlug: string, page: number) =>
+  getConnectionPage(
+    async (first, after) =>
+      postsConnection(
+        await getPosts(HASHNODE_POST_BY_TAG_QUERY(), { tagSlugs: [tagSlug], first, after })
+      ),
+    page
+  );
+
+// Empty when the series doesn't exist (callers check that with getSeriesBySlug).
+export const getSeriesPostsPage = (seriesSlug: string, page: number) =>
+  getConnectionPage(
+    async (first, after) =>
+      publicationOf(
+        await getSeriesPosts(HASHNODE_SERIES_POSTS_QUERY(), { seriesSlug, first, after })
+      ).series?.posts ?? {},
+    page
+  );
 
 // Hashnode caps seriesList at 20 per request; page through so none are dropped.
 const SERIES_PAGE_SIZE = 20;

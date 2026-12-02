@@ -2,23 +2,25 @@ import { GetStaticPaths, GetStaticProps } from "next";
 import FooterDev from "@/components/FooterDev/FooterDev";
 import BlogListing from "@/components/blog/BlogListing";
 import BlogMeta from "@/components/blog/BlogMeta";
-import { BLOG_SITE_HOST, POST_COUNT_PER_PAGE } from "@/constants/blog.constants";
+import { BLOG_SITE_HOST } from "@/constants/blog.constants";
 import { usePagination } from "@/hooks/usePagination";
 import { useBlogSearch } from "@/hooks/useBlogSearch";
 import {
   BlogTag,
   FeaturedItem,
+  HashnodePostNode,
   SeriesNode,
   getBlogFilters,
   getFeaturedBlogPosts,
   getSeriesBySlug,
-  getSeriesPostCount,
+  getSeriesPostsPage,
   rethrowUnlessBuilding,
 } from "@/lib/hashnode";
 
 interface Props {
   currentPage: number;
   featuredPosts: FeaturedItem[];
+  initialPosts: HashnodePostNode[];
   initialTotalPosts: number;
   selectedSeriesData: SeriesNode;
   initialSeries: SeriesNode[];
@@ -40,20 +42,21 @@ export const getStaticProps: GetStaticProps<Props> = async ({ params }) => {
   }
 
   try {
-    const [{ featuredPosts }, filters, totalPosts, selectedSeriesData] = await Promise.all([
+    const [{ featuredPosts }, filters, { posts, total }, selectedSeriesData] = await Promise.all([
       getFeaturedBlogPosts(),
       getBlogFilters(),
-      getSeriesPostCount(seriesSlug),
+      getSeriesPostsPage(seriesSlug, pageNumber),
       getSeriesBySlug(seriesSlug),
     ]);
-    const lastPage = Math.ceil(totalPosts / POST_COUNT_PER_PAGE);
-    if (!selectedSeriesData || pageNumber > lastPage) return { notFound: true, revalidate: 60 };
+    // No posts: past the last page (or no such series).
+    if (!selectedSeriesData || posts.length === 0) return { notFound: true, revalidate: 60 };
 
     return {
       props: {
         currentPage: pageNumber,
         featuredPosts,
-        initialTotalPosts: totalPosts,
+        initialPosts: posts,
+        initialTotalPosts: total,
         selectedSeriesData,
         ...filters,
         link: `/blog/series/${seriesSlug}/page/${pageNumber}`,
@@ -71,14 +74,7 @@ export const getStaticProps: GetStaticProps<Props> = async ({ params }) => {
 const BlogSeriesPaginatedPage = (props: Props) => {
   const { selectedSeriesData } = props;
   const search = useBlogSearch({ seriesSlug: selectedSeriesData.slug });
-  const pagination = usePagination(
-    "seriesPosts",
-    { seriesSlug: selectedSeriesData.slug },
-    props.currentPage,
-    selectedSeriesData,
-    [],
-    props.initialTotalPosts
-  );
+  const pagination = usePagination(props.currentPage, props.initialPosts, props.initialTotalPosts);
 
   return (
     <div className="mt-16 md:mt-20">

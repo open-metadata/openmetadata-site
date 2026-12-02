@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from "react";
-import { useRouter } from "next/router";
+import Router, { useRouter } from "next/router";
 import { BLOG_SEARCH_MIN_LENGTH, HASHNODE_MAX_PAGE_SIZE } from "@/constants/blog.constants";
 import { HashnodePostNode } from "@/lib/hashnode";
 
@@ -117,10 +117,14 @@ export const useBlogSearch = ({
     const timer = setTimeout(() => {
       if (isNavigating.current) return;
 
-      const { q: _q, ...rest } = router.query;
-      router.replace(
+      // Read the route when the timer fires, not from the render that scheduled it:
+      // a navigation that finished in between would otherwise be undone by
+      // replacing the URL with the old route's params.
+      const { q: current, ...rest } = Router.query;
+      if ((current || "") === query) return;
+      Router.replace(
         {
-          pathname: router.pathname,
+          pathname: Router.pathname,
           query: query ? { ...rest, q: query } : rest,
         },
         undefined,
@@ -147,8 +151,8 @@ export const useBlogSearch = ({
           const matches = await getMatches(query);
           if (cancelled) return;
 
+          // Posts without a cover are included: cards show a placeholder for them.
           const posts = matches
-            .filter((post) => post.coverImage?.url)
             .filter((post) => !seriesSlug || post.series?.slug === seriesSlug)
             .filter((post) => !tagSlug || post.tags?.some((tag) => tag.slug === tagSlug));
           const term = query.toLowerCase();

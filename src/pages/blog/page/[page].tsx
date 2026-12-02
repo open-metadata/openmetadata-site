@@ -71,14 +71,7 @@ export const getStaticProps: GetStaticProps<Props> = async (context) => {
 
 const BlogPage = (props: Props) => {
   const search = useBlogSearch();
-  const pagination = usePagination(
-    "posts",
-    {},
-    props.currentPage,
-    null,
-    props.initialPosts,
-    props.initialTotalPosts
-  );
+  const pagination = usePagination(props.currentPage, props.initialPosts, props.initialTotalPosts);
 
   const title = `Page ${pagination.currentPage} of OpenMetadata Blog`;
 

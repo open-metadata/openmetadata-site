@@ -1,15 +1,15 @@
 import type { NextApiRequest, NextApiResponse } from "next";
 import { getPosts } from "@/lib/hashnode";
 import {
-  HASHNODE_POST_BY_TAG_QUERY,
   HASHNODE_POST_QUERY,
   HASHNODE_SEARCH_POSTS_QUERY,
   HASHNODE_SERIES_POSTS_QUERY,
 } from "@/constants/blog.constants";
 
+// Browser-side queries: Keep Reading (posts, seriesPosts) and search. Listing pages
+// get their posts server-side.
 const QUERIES: Record<string, () => string> = {
   posts: HASHNODE_POST_QUERY,
-  postsByTag: HASHNODE_POST_BY_TAG_QUERY,
   seriesPosts: HASHNODE_SERIES_POSTS_QUERY,
   searchPosts: HASHNODE_SEARCH_POSTS_QUERY,
 };

@@ -12,8 +12,6 @@ export const BLOG_SITE_HOST = process.env.HOST_NAME || "https://www.open-metadat
 export const BLOG_TITLE = "OpenMetadata Blog";
 
 export const POST_COUNT_PER_PAGE = 6;
-/** @deprecated use POST_COUNT_PER_PAGE — kept for older imports */
-export const BLOG_POSTS_PER_PAGE = POST_COUNT_PER_PAGE;
 
 export const BLOG_POSTS_GRID_ID = "blog-posts";
 
@@ -293,26 +291,6 @@ query SeriesList_${Date.now()}($first: Int!, $after: String) {
           id
           name
           slug
-        }
-      }
-    }
-  }
-}
-`;
-
-export const HASHNODE_SERIES_POST_IDS_QUERY = () => `
-query SeriesPostIds_${Date.now()}($after: String, $first: Int!, $seriesSlug: String!) {
-  publication(host: "${HASHNODE_PUBLICATION_HOST}") {
-    series(slug: $seriesSlug) {
-      posts(first: $first, after: $after) {
-        pageInfo {
-          hasNextPage
-          endCursor
-        }
-        edges {
-          node {
-            id
-          }
         }
       }
     }

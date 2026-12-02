@@ -3,179 +3,76 @@ import { useRouter } from "next/router";
 import {
   BLOG_LIST_TOP_ID,
   BLOG_POSTS_GRID_ID,
-  HASHNODE_MAX_PAGE_SIZE,
   POST_COUNT_PER_PAGE,
 } from "@/constants/blog.constants";
-import { HashnodePostNode, SeriesNode } from "@/lib/hashnode";
+import { HashnodePostNode } from "@/lib/hashnode";
 
-let pendingGridHeight: number | null = null;
-// Module-level (like pendingGridHeight) because page changes can swap the page
-// component, so a ref would reset mid-navigation.
+// Module-level because a page change can swap the page component (/blog ->
+// /blog/page/2), so a ref would reset mid-navigation.
 let navToken = 0;
 
-// "posts" pages (/blog, /blog/page/N) are always rendered on the server, which also
-// leaves the featured posts out of the grid; only tag and series pages fetch here.
-type QueryName = "posts" | "postsByTag" | "seriesPosts";
-
+// Every listing page (/blog, tag and series pages, and their /page/N) is rendered
+// on the server with its own posts, so `currentPage`, `posts` and `totalPosts` come
+// straight from page props and a page change is a route change. This hook covers the
+// wait in between: the clicked page number and a loader show at once, and the list
+// scrolls into view.
 export const usePagination = (
-  queryName: QueryName,
-  variables: Record<string, unknown>,
-  initialPage = 1,
-  selectedSeries: SeriesNode | null = null,
-  initialPosts: HashnodePostNode[] = [],
-  initialTotalPosts = 0
+  currentPage: number,
+  posts: HashnodePostNode[],
+  totalPosts: number
 ) => {
   const router = useRouter();
-  const [posts, setPosts] = useState<HashnodePostNode[]>(initialPosts);
-  // Paginated SEO routes (e.g. /blog/page/2) ship with empty initialPosts and
-  // load client-side — start fetching so SSR/hydration show the loader, not
-  // an empty grid.
-  const [isFetching, setIsFetching] = useState(initialPosts.length === 0 && queryName !== "posts");
-  const [totalPosts, setTotalPosts] = useState(initialTotalPosts);
-  const [gridMinHeight, setGridMinHeight] = useState<number | null>(() => pendingGridHeight);
-
-  const isSeriesQuery = queryName === "seriesPosts";
-
-  const currentPage = (() => {
-    const isTagPage = router.asPath.includes("/blog/tag/");
-    if (isTagPage) {
-      const pathParts = router.asPath.split("/");
-      const pageIndex = pathParts.findIndex((part) => part === "page");
-      if (pageIndex !== -1 && pathParts[pageIndex + 1]) {
-        const pageNum = parseInt(pathParts[pageIndex + 1], 10);
-        return Number.isNaN(pageNum) ? initialPage : pageNum;
-      }
-      return initialPage;
-    }
-    return router.query.page ? parseInt(String(router.query.page), 10) : initialPage;
-  })();
-
-  const fetchConnection = async (after: string | null, first: number) => {
-    const response = await fetch(`/api/blog/${queryName}`, {
-      method: "POST",
-      cache: "no-cache",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ variables: { ...variables, after, first } }),
-    });
-    const { data } = await response.json();
-    return isSeriesQuery ? data?.publication?.series?.posts : data?.publication?.posts;
-  };
-
-  const getCursorForPage = async (targetPage: number) => {
-    let cursor: string | null = null;
-    let remaining = (targetPage - 1) * POST_COUNT_PER_PAGE;
-
-    while (remaining > 0) {
-      const first = Math.min(remaining, HASHNODE_MAX_PAGE_SIZE);
-      const postsData = await fetchConnection(cursor, first);
-      if (!postsData?.pageInfo?.endCursor) break;
-      cursor = postsData.pageInfo.endCursor;
-      remaining -= first;
-    }
-
-    return cursor;
-  };
-
-  const hasServerPage = currentPage === initialPage && initialPosts.length > 0;
-
-  useEffect(() => {
-    if (hasServerPage) {
-      setPosts(initialPosts);
-      setTotalPosts(initialTotalPosts);
-    }
-  }, [initialPosts, initialTotalPosts, hasServerPage]);
-
-  // Page the user just clicked, shown (title, pagination) before the route
-  // change finishes, which can take seconds. Cleared once the URL catches up.
+  // Page the user just clicked, shown (title, pagination) before the route change
+  // finishes, which can take seconds on a page's first visit.
   const [requestedPage, setRequestedPage] = useState<number | null>(null);
-  useEffect(() => setRequestedPage(null), [currentPage]);
+  // Keeps the grid's height while its loader shows, so the page doesn't jump.
+  const [gridMinHeight, setGridMinHeight] = useState<number | null>(null);
 
-  const finishPageChange = () => {
-    pendingGridHeight = null;
+  const endPageChange = () => {
+    setRequestedPage(null);
     setGridMinHeight(null);
   };
 
-  const cancelPageChange = () => {
-    setRequestedPage(null);
-    finishPageChange();
+  // New page props have arrived.
+  useEffect(endPageChange, [currentPage, posts]);
+
+  const basePath = () => {
+    const { slug, series } = router.query;
+    if (router.pathname.startsWith("/blog/tag/") && slug) return `/blog/tag/${slug}`;
+    if (router.pathname.startsWith("/blog/series/") && series) return `/blog/series/${series}`;
+    return "/blog";
   };
 
-  useEffect(() => {
-    if (!router.isReady) return;
-    // Set when a newer page change starts (or the hook unmounts): a slow, older
-    // request must not overwrite the newer page's posts when it finally resolves.
-    let stale = false;
-
-    const loadPage = async () => {
-      try {
-        if (hasServerPage || queryName === "posts") return;
-        setIsFetching(true);
-        const after = await getCursorForPage(currentPage);
-        if (stale) return;
-        const postsData = await fetchConnection(after, POST_COUNT_PER_PAGE);
-        if (stale) return;
-        if (!postsData?.edges) {
-          console.error("Error fetching posts: invalid or empty API response");
-          return;
-        }
-        setPosts(postsData.edges.map((e: { node: HashnodePostNode }) => e.node));
-        if (postsData.totalDocuments != null) setTotalPosts(postsData.totalDocuments);
-      } catch (err) {
-        console.error("Error loading page:", err);
-      } finally {
-        if (!stale) {
-          setIsFetching(false);
-          finishPageChange();
-        }
-      }
-    };
-
-    loadPage();
-    return () => {
-      stale = true;
-    };
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [currentPage, router.isReady, queryName, JSON.stringify(variables), selectedSeries?.slug]);
-
   const handlePageChange = (newPage: number) => {
-    const isTagPage = router.asPath.includes("/blog/tag/");
-    const slug = router.query.slug;
-    const seriesSlug = selectedSeries?.slug;
+    // Already there (or already on the way): nothing would clear the loader.
+    if (newPage === (requestedPage ?? currentPage)) return;
 
-    const basePath =
-      isTagPage && slug
-        ? `/blog/tag/${slug}`
-        : seriesSlug
-          ? `/blog/series/${seriesSlug}`
-          : "/blog";
-    const href = newPage === 1 ? basePath : `${basePath}/page/${newPage}`;
+    const href = newPage === 1 ? basePath() : `${basePath()}/page/${newPage}`;
 
-    // Only the latest click may cancel or re-align: a newer push supersedes this one
-    // (resolving it with false), and must keep its loader/requested page.
+    // Only the latest click may finish, cancel or re-align: a newer push supersedes
+    // this one (resolving it with false) and must keep its loader/requested page.
     const token = ++navToken;
     const isLatest = () => token === navToken;
 
     setRequestedPage(newPage);
-    const grid = document.getElementById(BLOG_POSTS_GRID_ID);
-    pendingGridHeight = grid?.offsetHeight || 0;
-    setGridMinHeight(pendingGridHeight);
+    setGridMinHeight(document.getElementById(BLOG_POSTS_GRID_ID)?.offsetHeight || 0);
 
     // The heading's scroll-mt clears the fixed navbar.
     const listTop = () =>
       document.getElementById(BLOG_LIST_TOP_ID) ?? document.getElementById(BLOG_POSTS_GRID_ID);
 
-    // Scroll right away (the new route can take seconds: tag pages are SSR, and
-    // fallback pages fetch on first visit) so the click gets immediate feedback.
+    // Scroll right away (the new route can take seconds on its first visit) so the
+    // click gets immediate feedback.
     listTop()?.scrollIntoView({ behavior: "smooth", block: "start" });
 
     router
       .push(href, undefined, { scroll: false })
       .then((didNavigate) => {
         if (!isLatest()) return;
-        if (!didNavigate) {
-          cancelPageChange();
-          return;
-        }
+        // Also covers a route change that reused the same props, where the effect
+        // above wouldn't fire. (A no-op if the page component was swapped out.)
+        endPageChange();
+        if (!didNavigate) return;
         // /blog -> /blog/page/2 swaps the page component and drops the featured
         // section, so the heading can move. Re-align only if it is out of place.
         const el = listTop();
@@ -186,23 +83,17 @@ export const usePagination = (
         }
       })
       .catch(() => {
-        if (isLatest()) cancelPageChange();
+        if (isLatest()) endPageChange();
       });
   };
 
-  const totalPages = Math.ceil(
-    (hasServerPage ? initialTotalPosts : totalPosts) / POST_COUNT_PER_PAGE
-  );
-
   return {
-    // Server-rendered pages read props directly: mirroring them into state via the
-    // effect above lags one paint, so back/forward briefly showed the previous page.
-    posts: hasServerPage ? initialPosts : posts,
-    isFetching: isFetching || gridMinHeight !== null,
+    posts,
+    isFetching: gridMinHeight !== null,
     gridMinHeight,
-    totalPosts: hasServerPage ? initialTotalPosts : totalPosts,
+    totalPosts,
     currentPage: requestedPage ?? currentPage,
-    totalPages,
+    totalPages: Math.ceil(totalPosts / POST_COUNT_PER_PAGE),
     handlePageChange,
   };
 };

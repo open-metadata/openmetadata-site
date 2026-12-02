@@ -4,12 +4,7 @@ import FooterDev from "@/components/FooterDev/FooterDev";
 import BlogFilters from "@/components/blog/BlogFilters";
 import BlogMeta from "@/components/blog/BlogMeta";
 import BlogPostList from "@/components/blog/BlogPostList";
-import {
-  BLOG_LIST_TOP_ID,
-  BLOG_SITE_HOST,
-  HASHNODE_POST_BY_TAG_QUERY,
-  POST_COUNT_PER_PAGE,
-} from "@/constants/blog.constants";
+import { BLOG_LIST_TOP_ID, BLOG_SITE_HOST } from "@/constants/blog.constants";
 import { usePagination } from "@/hooks/usePagination";
 import { useBlogSearch } from "@/hooks/useBlogSearch";
 import {
@@ -17,8 +12,7 @@ import {
   HashnodePostNode,
   SeriesNode,
   getBlogFilters,
-  getPosts,
-  postsConnection,
+  getTagPostsPage,
   rethrowUnlessBuilding,
   tagSlugToLabel,
 } from "@/lib/hashnode";
@@ -45,26 +39,20 @@ export const getStaticProps: GetStaticProps<Props> = async ({ params }) => {
   if (!/^[\w-]+$/.test(slug)) return { notFound: true, revalidate: 3600 };
 
   try {
-    const [postsResponse, filters] = await Promise.all([
-      getPosts(HASHNODE_POST_BY_TAG_QUERY(), {
-        tagSlugs: [slug],
-        first: POST_COUNT_PER_PAGE,
-        after: null,
-      }),
+    const [{ posts, total }, filters] = await Promise.all([
+      getTagPostsPage(slug, 1),
       getBlogFilters(),
     ]);
-
-    const postsData = postsConnection(postsResponse);
-    const isTagged = postsData.edges?.[0]?.node?.tags?.some((tag: { slug: string }) => tag.slug === slug);
-    if (!isTagged) return { notFound: true, revalidate: 60 };
+    // Checked on a returned post, in case Hashnode ignores an unknown tag in the filter.
+    if (!posts[0]?.tags?.some((tag) => tag.slug === slug)) return { notFound: true, revalidate: 60 };
 
     return {
       props: {
         link: `/blog/tag/${slug}`,
         host: BLOG_SITE_HOST,
         slug,
-        initialPosts: postsData.edges.map((edge: { node: HashnodePostNode }) => edge.node),
-        initialTotalPosts: postsData.totalDocuments,
+        initialPosts: posts,
+        initialTotalPosts: total,
         ...filters,
       },
       revalidate: 60,
@@ -82,14 +70,7 @@ const BlogTagIndexPage = (props: Props) => {
   const label = tagSlugToLabel(slug);
 
   const search = useBlogSearch({ tagSlug: slug });
-  const pagination = usePagination(
-    "postsByTag",
-    { tagSlugs: [slug] },
-    1,
-    null,
-    props.initialPosts,
-    props.initialTotalPosts
-  );
+  const pagination = usePagination(1, props.initialPosts, props.initialTotalPosts);
 
   return (
     <div className="mt-16 md:mt-20 max-w-[1440px] mx-auto">

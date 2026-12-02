@@ -65,14 +65,7 @@ export const getStaticProps: GetStaticProps<Props> = async () => {
 
 const BlogIndex = (props: Props) => {
   const search = useBlogSearch();
-  const pagination = usePagination(
-    "posts",
-    {},
-    1,
-    null,
-    props.initialPosts,
-    props.initialTotalPosts
-  );
+  const pagination = usePagination(1, props.initialPosts, props.initialTotalPosts);
 
   return (
     <div className="mt-16 md:mt-20">

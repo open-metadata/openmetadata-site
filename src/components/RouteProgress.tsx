@@ -21,15 +21,19 @@ const RouteProgress = () => {
       clearTimeout(showTimer.current);
       showTimer.current = setTimeout(() => setPhase("loading"), SHOW_AFTER_MS);
     };
-    const stop = () => {
+    // Shallow changes (e.g. the blog search syncing ?q=) never started the bar, so
+    // they must not end it either: one can complete while a real navigation is
+    // still loading.
+    const stop = (_url: string, opts?: { shallow?: boolean }) => {
+      if (opts?.shallow) return;
       clearTimeout(showTimer.current);
       setPhase((p) => (p === "loading" ? "done" : "idle"));
       hideTimer.current = setTimeout(() => setPhase("idle"), 300);
     };
     // A navigation superseded by a newer click errors with `cancelled` after the
     // new one has started — keep the bar running for the newer navigation.
-    const onError = (err: { cancelled?: boolean }) => {
-      if (!err?.cancelled) stop();
+    const onError = (err: { cancelled?: boolean }, url: string, opts?: { shallow?: boolean }) => {
+      if (!err?.cancelled) stop(url, opts);
     };
 
     router.events.on("routeChangeStart", start);

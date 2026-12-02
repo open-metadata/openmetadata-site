@@ -2,11 +2,7 @@ import { GetStaticPaths, GetStaticProps } from "next";
 import FooterDev from "@/components/FooterDev/FooterDev";
 import BlogListing from "@/components/blog/BlogListing";
 import BlogMeta from "@/components/blog/BlogMeta";
-import {
-  BLOG_SITE_HOST,
-  HASHNODE_SERIES_POSTS_QUERY,
-  POST_COUNT_PER_PAGE,
-} from "@/constants/blog.constants";
+import { BLOG_SITE_HOST } from "@/constants/blog.constants";
 import { usePagination } from "@/hooks/usePagination";
 import { useBlogSearch } from "@/hooks/useBlogSearch";
 import {
@@ -17,9 +13,7 @@ import {
   getBlogFilters,
   getFeaturedBlogPosts,
   getSeriesBySlug,
-  getSeriesPostCount,
-  getSeriesPosts,
-  publicationOf,
+  getSeriesPostsPage,
   rethrowUnlessBuilding,
 } from "@/lib/hashnode";
 
@@ -52,20 +46,13 @@ export const getStaticProps: GetStaticProps<Props> = async ({ params }) => {
     ]);
     if (!selectedSeriesData) return { notFound: true, revalidate: 60 };
 
-    const [postsResponse, totalPosts] = await Promise.all([
-      getSeriesPosts(HASHNODE_SERIES_POSTS_QUERY(), {
-        seriesSlug,
-        first: POST_COUNT_PER_PAGE,
-      }),
-      getSeriesPostCount(seriesSlug),
-    ]);
-    const postsData = publicationOf(postsResponse).series?.posts;
+    const { posts, total } = await getSeriesPostsPage(seriesSlug, 1);
 
     return {
       props: {
         featuredPosts,
-        initialPosts: (postsData?.edges || []).map((edge: { node: HashnodePostNode }) => edge.node),
-        initialTotalPosts: totalPosts,
+        initialPosts: posts,
+        initialTotalPosts: total,
         selectedSeriesData,
         ...filters,
         link: `/blog/series/${seriesSlug}`,
@@ -83,14 +70,7 @@ export const getStaticProps: GetStaticProps<Props> = async ({ params }) => {
 const BlogSeriesPage = (props: Props) => {
   const { selectedSeriesData } = props;
   const search = useBlogSearch({ seriesSlug: selectedSeriesData.slug });
-  const pagination = usePagination(
-    "seriesPosts",
-    { seriesSlug: selectedSeriesData.slug },
-    1,
-    selectedSeriesData,
-    props.initialPosts,
-    props.initialTotalPosts
-  );
+  const pagination = usePagination(1, props.initialPosts, props.initialTotalPosts);
 
   return (
     <div className="mt-16 md:mt-20">

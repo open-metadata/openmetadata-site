@@ -3,48 +3,51 @@ import ParamLink from "@/components/ParamLink";
 import BlogCard from "@/components/blog/BlogCard";
 import { HashnodePostNode } from "@/lib/hashnode";
 
+const COUNT = 3;
+
+// One more than shown, so there are still enough once the current post is removed.
+const fetchPosts = async (query: "posts" | "seriesPosts", variables: Record<string, unknown>) => {
+  const response = await fetch(`/api/blog/${query}`, {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ variables: { after: null, first: COUNT + 1, ...variables } }),
+  });
+  if (!response.ok) throw new Error(`Keep reading: ${response.status}`);
+  const { data } = await response.json();
+  const conn = query === "seriesPosts" ? data?.publication?.series?.posts : data?.publication?.posts;
+  return (conn?.edges || []).map((edge: { node: HashnodePostNode }) => edge.node) as HashnodePostNode[];
+};
+
 const KeepReading = ({ series, slug }: { series: string | null; slug: string }) => {
   const [data, setData] = useState<HashnodePostNode[]>([]);
 
   useEffect(() => {
-    const fetchPosts = async () => {
+    // Set when the reader moves to another post: a slower response for the previous
+    // post must not replace this one's list (it could even include this post).
+    let cancelled = false;
+    setData([]);
+
+    const load = async () => {
       try {
-        let newPosts: HashnodePostNode[] = [];
-
-        if (series) {
-          const response = await fetch("/api/blog/seriesPosts", {
-            method: "POST",
-            headers: { "Content-Type": "application/json" },
-            body: JSON.stringify({
-              variables: { after: null, first: 4, seriesSlug: series },
-            }),
-          });
-          const { data: json } = await response.json();
-          newPosts =
-            json?.publication?.series?.posts?.edges?.map(
-              (edge: { node: HashnodePostNode }) => edge.node
-            ) || [];
-        } else {
-          const response = await fetch("/api/blog/posts", {
-            method: "POST",
-            headers: { "Content-Type": "application/json" },
-            body: JSON.stringify({
-              variables: { after: null, first: 4 },
-            }),
-          });
-          const { data: json } = await response.json();
-          newPosts =
-            json?.publication?.posts?.edges?.map((edge: { node: HashnodePostNode }) => edge.node) ||
-            [];
+        const others = (posts: HashnodePostNode[]) => posts.filter((post) => post.slug !== slug);
+        // Same series first; topped up with the latest posts when the series is short
+        // (a one-post series would otherwise show nothing).
+        let picks = series ? others(await fetchPosts("seriesPosts", { seriesSlug: series })) : [];
+        if (picks.length < COUNT) {
+          const picked = new Set(picks.map((post) => post.id));
+          const latest = others(await fetchPosts("posts", {}));
+          picks = [...picks, ...latest.filter((post) => !picked.has(post.id))];
         }
-
-        setData(newPosts.filter((post) => post.slug !== slug).slice(0, 3));
+        if (!cancelled) setData(picks.slice(0, COUNT));
       } catch (error) {
         console.error("Error fetching keep reading posts:", error);
       }
     };
 
-    fetchPosts();
+    load();
+    return () => {
+      cancelled = true;
+    };
   }, [series, slug]);
 
   if (!data.length) return null;
