@@ -1,3 +1,4 @@
+import { PHASE_PRODUCTION_BUILD } from "next/constants";
 import {
   BLOG_FEATURED_SLUGS,
   BLOG_TAG_LABEL_OVERRIDES,
@@ -8,9 +9,10 @@ import {
   HASHNODE_POST_QUERY,
   HASHNODE_POST_TAGS_QUERY,
   POST_COUNT_PER_PAGE,
+  HASHNODE_POST_DETAILS_QUERY,
   HASHNODE_SERIES_LIST,
   HASHNODE_SERIES_POST_IDS_QUERY,
-  getHashnodePostDetailsQuery,
+  HASHNODE_SERIES_QUERY,
 } from "@/constants/blog.constants";
 
 export interface HashnodeCover {
@@ -83,17 +85,39 @@ const sleep = (ms: number) => new Promise((r) => setTimeout(r, ms));
 
 const fetchWithRetry = async (url: string, options: RequestInit, retries = 3): Promise<any> => {
   for (let attempt = 1; attempt <= retries; attempt++) {
+    let retryable = true;
     try {
       const response = await fetch(url, options);
       if (!response.ok) {
+        // A 4xx is a bad query or input (Hashnode answers invalid GraphQL with 400):
+        // retrying can't fix it. 429 and 5xx (incl. Cloudflare 52x) can be transient.
+        retryable = response.status >= 500 || response.status === 429;
         throw new Error(`Hashnode API error: ${response.status} ${response.statusText}`);
       }
       return await response.json();
     } catch (error) {
-      if (attempt === retries) throw error;
+      if (!retryable || attempt === retries) throw error;
       await sleep(300 * attempt);
     }
   }
+};
+
+// A 200 from Hashnode can still carry GraphQL `errors` and no data. Treat that as a
+// failure (throw) so callers don't mistake it for "not found" or "no posts".
+export const publicationOf = (res: any) => {
+  const publication = res?.data?.publication;
+  if (!publication || res?.errors?.length) {
+    throw new Error(`Hashnode returned an error: ${JSON.stringify(res?.errors ?? res)}`);
+  }
+  return publication;
+};
+
+// For getStaticProps catch blocks. At runtime, throwing makes Next keep serving the
+// last good cached page (and retry on a later request) instead of replacing it with a
+// 404 during a Hashnode outage. At build time there is no cached page to keep, so the
+// caller falls back to a short-lived 404 rather than failing the whole deploy.
+export const rethrowUnlessBuilding = (error: unknown) => {
+  if (process.env.NEXT_PHASE !== PHASE_PRODUCTION_BUILD) throw error;
 };
 
 const defaultHeaders = {
@@ -110,13 +134,13 @@ export const getPosts = async (query: string, variables: Record<string, unknown>
     body: JSON.stringify({ query, variables }),
   });
 
-export const getPostDetails = async (query: string) => {
+export const getPostDetails = async (query: string, variables: Record<string, unknown> = {}) => {
   const url = `${HASHNODE_API_URL}?_t=${Date.now()}`;
   return fetchWithRetry(url, {
     method: "POST",
     cache: "no-store",
     headers: defaultHeaders,
-    body: JSON.stringify({ query }),
+    body: JSON.stringify({ query, variables }),
   });
 };
 
@@ -163,65 +187,74 @@ const toFeaturedItem = (post: {
   cta: "Read more",
 });
 
-// Pinned posts first, then the newest post that isn't pinned.
-// boundaryCursor/skipCount tell the main grid where to start.
+// Pinned posts first, then the newest post with a cover that isn't pinned. The main
+// grid leaves out `featuredIds` wherever they fall, so nothing shows twice and no
+// other post is skipped.
 export const getFeaturedBlogPosts = async () => {
-  const res = await getPosts(HASHNODE_FEATURED_POSTS_QUERY(), {});
-  const publication = res?.data?.publication || {};
+  const publication = publicationOf(await getPosts(HASHNODE_FEATURED_POSTS_QUERY(), {}));
 
   const pinned = BLOG_FEATURED_SLUGS.map((_, i) => publication[`pinned${i}`])
     .filter(Boolean)
     .filter((post: any) => post.coverImage?.url);
   const pinnedIds = new Set(pinned.map((post: any) => post.id));
 
-  const edges = publication.posts?.edges || [];
-  const latestIndex = edges.findIndex(
-    (edge: any) => !pinnedIds.has(edge.node.id) && edge.node.coverImage?.url
-  );
-  const latestEdge = latestIndex === -1 ? null : edges[latestIndex];
+  const latest = (publication.posts?.edges || [])
+    .map((edge: any) => edge.node)
+    .find((node: any) => !pinnedIds.has(node.id) && node.coverImage?.url);
 
-  const posts = latestEdge ? [...pinned, latestEdge.node] : pinned;
+  const posts = latest ? [...pinned, latest] : pinned;
 
   return {
     featuredPosts: posts.map(toFeaturedItem),
-    boundaryCursor: latestEdge?.cursor || null,
-    skipCount: latestIndex === -1 ? 0 : latestIndex + 1,
+    featuredIds: posts.map((post: any) => post.id as string),
   };
 };
 
-// A 200 from Hashnode can still carry GraphQL `errors` and no data. Treat that as
-// a failure (throw) so callers don't mistake it for "no posts" and cache a 404.
-const postsConnection = (res: any) => {
-  const conn = res?.data?.publication?.posts;
-  if (!conn) {
-    throw new Error(`Hashnode returned no posts connection: ${JSON.stringify(res?.errors ?? res)}`);
-  }
+export const postsConnection = (res: any) => {
+  const conn = publicationOf(res).posts;
+  if (!conn) throw new Error("Hashnode returned no posts connection");
   return conn;
 };
 
-// One page of the main grid, for server rendering /blog/page/N. Posts before
-// `boundaryCursor` are the featured ones. Hashnode has no offset: earlier pages are
-// skipped with a cursor-only query, then the page itself is fetched (up to page 8
-// the skip fits in that same request).
-export const getPostsPage = async (page: number, boundaryCursor: string | null) => {
-  let after = boundaryCursor;
-  let skip = (page - 1) * POST_COUNT_PER_PAGE;
+// One page of the main grid (all posts minus `excludeIds`, the featured ones).
+// Hashnode has no offset: earlier pages are walked with an id-only query, and full
+// post data is fetched only for the stretch that holds the requested page (pages
+// 1–6 need a single request). `total` is the grid's post count.
+export const getPostsPage = async (page: number, excludeIds: string[]) => {
+  const excluded = new Set(excludeIds);
+  let toSkip = (page - 1) * POST_COUNT_PER_PAGE;
+  let after: string | null = null;
+  let totalDocuments = 0;
+  const posts: HashnodePostNode[] = [];
 
-  while (skip + POST_COUNT_PER_PAGE > HASHNODE_MAX_PAGE_SIZE) {
-    const first = Math.min(skip, HASHNODE_MAX_PAGE_SIZE);
-    const conn = postsConnection(await getPosts(HASHNODE_POST_CURSOR_QUERY(), { first, after }));
-    if (!conn.pageInfo?.hasNextPage) return { posts: [], totalDocuments: conn.totalDocuments ?? 0 };
-    after = conn.pageInfo.endCursor;
-    skip -= first;
+  for (;;) {
+    // Enough for the rest of the skip, the page, and any featured posts in between.
+    const need = toSkip + POST_COUNT_PER_PAGE + excluded.size;
+    const full = need <= HASHNODE_MAX_PAGE_SIZE;
+    const conn = postsConnection(
+      await getPosts(full ? HASHNODE_POST_QUERY() : HASHNODE_POST_CURSOR_QUERY(), {
+        first: Math.min(need, HASHNODE_MAX_PAGE_SIZE),
+        after,
+      })
+    );
+    totalDocuments = conn.totalDocuments ?? 0;
+
+    const edges: { cursor: string; node: HashnodePostNode }[] = conn.edges || [];
+    let i = 0;
+    for (; i < edges.length && posts.length < POST_COUNT_PER_PAGE; i++) {
+      // Id-only batch: stop where the page starts and fetch it in full from there.
+      if (!full && toSkip === 0) break;
+      after = edges[i].cursor;
+      if (excluded.has(edges[i].node.id)) continue;
+      if (toSkip > 0) toSkip--;
+      else posts.push(edges[i].node);
+    }
+
+    const exhausted = i === edges.length && !conn.pageInfo?.hasNextPage;
+    if (posts.length === POST_COUNT_PER_PAGE || exhausted || edges.length === 0) break;
   }
 
-  const conn = postsConnection(
-    await getPosts(HASHNODE_POST_QUERY(), { first: skip + POST_COUNT_PER_PAGE, after })
-  );
-  return {
-    posts: (conn.edges || []).slice(skip).map((edge: { node: HashnodePostNode }) => edge.node),
-    totalDocuments: (conn.totalDocuments as number) ?? 0,
-  };
+  return { posts, total: Math.max(totalDocuments - excluded.size, 0) };
 };
 
 const TAG_CACHE_TTL_MS = 5 * 60 * 1000;
@@ -238,8 +271,7 @@ export const getBlogTags = async (): Promise<BlogTag[]> => {
       first: HASHNODE_MAX_PAGE_SIZE,
       after,
     });
-    const posts = res?.data?.publication?.posts;
-    if (!posts) throw new Error("Hashnode returned no posts for tags");
+    const posts = postsConnection(res);
 
     posts.edges.forEach((edge: any) =>
       edge.node.tags?.forEach(({ slug }: { slug: string }) => {
@@ -267,7 +299,7 @@ export const getSeriesPostCount = async (seriesSlug: string): Promise<number> =>
       first: HASHNODE_MAX_PAGE_SIZE,
       after,
     });
-    const posts = res?.data?.publication?.series?.posts;
+    const posts = publicationOf(res).series?.posts;
     if (!posts) break;
 
     count += posts.edges.length;
@@ -277,14 +309,30 @@ export const getSeriesPostCount = async (seriesSlug: string): Promise<number> =>
   return count;
 };
 
+// Hashnode caps seriesList at 20 per request; page through so none are dropped.
+const SERIES_PAGE_SIZE = 20;
+
+const getAllSeries = async (): Promise<SeriesNode[]> => {
+  const series: SeriesNode[] = [];
+  let after: string | null = null;
+  do {
+    const res = await getSeriesList(HASHNODE_SERIES_LIST(), { first: SERIES_PAGE_SIZE, after });
+    const conn = publicationOf(res).seriesList;
+    series.push(...(conn?.edges || []).map((edge: any) => edge.node as SeriesNode));
+    after = conn?.pageInfo?.hasNextPage ? conn.pageInfo.endCursor : null;
+  } while (after);
+  return series;
+};
+
+// null only when Hashnode says the series doesn't exist; errors throw.
+export const getSeriesBySlug = async (slug: string): Promise<SeriesNode | null> => {
+  const res = await getSeriesList(HASHNODE_SERIES_QUERY(), { slug });
+  return publicationOf(res).series ?? null;
+};
+
 export const getBlogFilters = async () => {
   const [initialSeries, blogTags] = await Promise.all([
-    getSeriesList(HASHNODE_SERIES_LIST(), { first: 6 })
-      .then(
-        (res) =>
-          res?.data?.publication?.seriesList?.edges?.map((edge: any) => edge.node as SeriesNode) ||
-          []
-      )
+    getAllSeries()
       .catch((error) => {
         console.error("Error fetching blog series:", error);
         return [] as SeriesNode[];
@@ -297,9 +345,11 @@ export const getBlogFilters = async () => {
   return { initialSeries, blogTags };
 };
 
+// null only when Hashnode says the post doesn't exist; errors throw.
 export const getPostBySlug = async (slug: string): Promise<BlogPostDetails | null> => {
-  const res = await getPostDetails(getHashnodePostDetailsQuery(slug));
-  const post = res?.data?.publication?.post;
+  // The slug comes from the URL, so it goes in as a variable, never into the query text.
+  const res = await getPostDetails(HASHNODE_POST_DETAILS_QUERY(), { slug });
+  const post = publicationOf(res).post;
   if (!post) return null;
   return {
     id: post.id,

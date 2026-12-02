@@ -2,7 +2,7 @@ import { GetStaticPaths, GetStaticProps } from "next";
 import FooterDev from "@/components/FooterDev/FooterDev";
 import BlogListing from "@/components/blog/BlogListing";
 import BlogMeta from "@/components/blog/BlogMeta";
-import { BLOG_SITE_HOST } from "@/constants/blog.constants";
+import { BLOG_SITE_HOST, POST_COUNT_PER_PAGE } from "@/constants/blog.constants";
 import { usePagination } from "@/hooks/usePagination";
 import { useBlogSearch } from "@/hooks/useBlogSearch";
 import {
@@ -11,7 +11,9 @@ import {
   SeriesNode,
   getBlogFilters,
   getFeaturedBlogPosts,
+  getSeriesBySlug,
   getSeriesPostCount,
+  rethrowUnlessBuilding,
 } from "@/lib/hashnode";
 
 interface Props {
@@ -33,22 +35,19 @@ export const getStaticPaths: GetStaticPaths = async () => ({
 export const getStaticProps: GetStaticProps<Props> = async ({ params }) => {
   const seriesSlug = String(params?.series || "");
   const pageNumber = parseInt(String(params?.page), 10);
-  if (Number.isNaN(pageNumber) || pageNumber < 2) {
+  if (Number.isNaN(pageNumber) || pageNumber < 2 || !/^[\w-]+$/.test(seriesSlug)) {
     return { notFound: true };
   }
 
   try {
-    const [{ featuredPosts }, filters, totalPosts] = await Promise.all([
+    const [{ featuredPosts }, filters, totalPosts, selectedSeriesData] = await Promise.all([
       getFeaturedBlogPosts(),
       getBlogFilters(),
       getSeriesPostCount(seriesSlug),
+      getSeriesBySlug(seriesSlug),
     ]);
-
-    const selectedSeriesData = filters.initialSeries.find((s: SeriesNode) => s.slug === seriesSlug);
-    if (!selectedSeriesData) {
-      // Expires: the series list can come back empty when Hashnode is down.
-      return { notFound: true, revalidate: 60 };
-    }
+    const lastPage = Math.ceil(totalPosts / POST_COUNT_PER_PAGE);
+    if (!selectedSeriesData || pageNumber > lastPage) return { notFound: true, revalidate: 60 };
 
     return {
       props: {
@@ -64,6 +63,7 @@ export const getStaticProps: GetStaticProps<Props> = async ({ params }) => {
     };
   } catch (error) {
     console.error("Error fetching series page data:", error);
+    rethrowUnlessBuilding(error);
     return { notFound: true, revalidate: 10 };
   }
 };

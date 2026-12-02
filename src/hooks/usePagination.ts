@@ -13,12 +13,9 @@ let pendingGridHeight: number | null = null;
 // component, so a ref would reset mid-navigation.
 let navToken = 0;
 
+// "posts" pages (/blog, /blog/page/N) are always rendered on the server, which also
+// leaves the featured posts out of the grid; only tag and series pages fetch here.
 type QueryName = "posts" | "postsByTag" | "seriesPosts";
-
-interface BoundaryContext {
-  globalBoundaryCursor?: string | null;
-  skipCount?: number;
-}
 
 export const usePagination = (
   queryName: QueryName,
@@ -26,22 +23,18 @@ export const usePagination = (
   initialPage = 1,
   selectedSeries: SeriesNode | null = null,
   initialPosts: HashnodePostNode[] = [],
-  initialTotalPosts = 0,
-  boundaryContext: BoundaryContext | null = null
+  initialTotalPosts = 0
 ) => {
   const router = useRouter();
   const [posts, setPosts] = useState<HashnodePostNode[]>(initialPosts);
   // Paginated SEO routes (e.g. /blog/page/2) ship with empty initialPosts and
   // load client-side — start fetching so SSR/hydration show the loader, not
   // an empty grid.
-  const [isFetching, setIsFetching] = useState(initialPosts.length === 0);
+  const [isFetching, setIsFetching] = useState(initialPosts.length === 0 && queryName !== "posts");
   const [totalPosts, setTotalPosts] = useState(initialTotalPosts);
   const [gridMinHeight, setGridMinHeight] = useState<number | null>(() => pendingGridHeight);
 
-  const globalBoundaryCursor = boundaryContext?.globalBoundaryCursor || null;
   const isSeriesQuery = queryName === "seriesPosts";
-  const boundarySkipCount = queryName === "posts" ? boundaryContext?.skipCount ?? 0 : 0;
-  const effectiveBoundaryCursor = queryName === "posts" ? globalBoundaryCursor : null;
 
   const currentPage = (() => {
     const isTagPage = router.asPath.includes("/blog/tag/");
@@ -68,27 +61,8 @@ export const usePagination = (
     return isSeriesQuery ? data?.publication?.series?.posts : data?.publication?.posts;
   };
 
-  const fetchPosts = async (after: string | null) => {
-    try {
-      setIsFetching(true);
-      const postsData = await fetchConnection(after, POST_COUNT_PER_PAGE);
-      if (!postsData?.edges) {
-        console.error("Error fetching posts: invalid or empty API response");
-        return;
-      }
-      setPosts(postsData.edges.map((e: { node: HashnodePostNode }) => e.node));
-      if (postsData.totalDocuments != null) {
-        setTotalPosts(Math.max(postsData.totalDocuments - boundarySkipCount, 0));
-      }
-    } catch (err) {
-      console.error("Error fetching posts:", err);
-    } finally {
-      setIsFetching(false);
-    }
-  };
-
   const getCursorForPage = async (targetPage: number) => {
-    let cursor: string | null = effectiveBoundaryCursor;
+    let cursor: string | null = null;
     let remaining = (targetPage - 1) * POST_COUNT_PER_PAGE;
 
     while (remaining > 0) {
@@ -127,29 +101,41 @@ export const usePagination = (
   };
 
   useEffect(() => {
+    if (!router.isReady) return;
+    // Set when a newer page change starts (or the hook unmounts): a slow, older
+    // request must not overwrite the newer page's posts when it finally resolves.
+    let stale = false;
+
     const loadPage = async () => {
       try {
-        if (hasServerPage) return;
-        await fetchPosts(await getCursorForPage(currentPage));
+        if (hasServerPage || queryName === "posts") return;
+        setIsFetching(true);
+        const after = await getCursorForPage(currentPage);
+        if (stale) return;
+        const postsData = await fetchConnection(after, POST_COUNT_PER_PAGE);
+        if (stale) return;
+        if (!postsData?.edges) {
+          console.error("Error fetching posts: invalid or empty API response");
+          return;
+        }
+        setPosts(postsData.edges.map((e: { node: HashnodePostNode }) => e.node));
+        if (postsData.totalDocuments != null) setTotalPosts(postsData.totalDocuments);
       } catch (err) {
         console.error("Error loading page:", err);
       } finally {
-        finishPageChange();
+        if (!stale) {
+          setIsFetching(false);
+          finishPageChange();
+        }
       }
     };
 
-    if (router.isReady) {
-      loadPage();
-    }
+    loadPage();
+    return () => {
+      stale = true;
+    };
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [
-    currentPage,
-    router.isReady,
-    queryName,
-    JSON.stringify(variables),
-    effectiveBoundaryCursor,
-    selectedSeries?.slug,
-  ]);
+  }, [currentPage, router.isReady, queryName, JSON.stringify(variables), selectedSeries?.slug]);
 
   const handlePageChange = (newPage: number) => {
     const isTagPage = router.asPath.includes("/blog/tag/");

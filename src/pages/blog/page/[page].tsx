@@ -13,6 +13,7 @@ import {
   getBlogFilters,
   getFeaturedBlogPosts,
   getPostsPage,
+  rethrowUnlessBuilding,
 } from "@/lib/hashnode";
 
 interface Props {
@@ -20,8 +21,6 @@ interface Props {
   initialPosts: HashnodePostNode[];
   initialTotalPosts: number;
   featuredPosts: FeaturedItem[];
-  boundaryCursor: string | null;
-  skipCount: number;
   initialSeries: SeriesNode[];
   blogTags: BlogTag[];
   link: string;
@@ -41,23 +40,22 @@ export const getStaticProps: GetStaticProps<Props> = async (context) => {
 
   const host = BLOG_SITE_HOST;
   try {
-    const [{ featuredPosts, boundaryCursor, skipCount }, filters] = await Promise.all([
+    const [{ featuredPosts, featuredIds }, filters] = await Promise.all([
       getFeaturedBlogPosts(),
       getBlogFilters(),
     ]);
     // Render the page's posts here (ISR-cached) rather than fetching them in the
     // browser after load, which took two more sequential round trips.
-    const { posts, totalDocuments } = await getPostsPage(pageNumber, boundaryCursor);
+    const { posts, total } = await getPostsPage(pageNumber, featuredIds);
+    // Past the last page (Hashnode errors throw, so empty really means no posts).
     if (posts.length === 0) return { notFound: true, revalidate: 60 };
 
     return {
       props: {
         currentPage: pageNumber,
         initialPosts: posts,
-        initialTotalPosts: Math.max(totalDocuments - skipCount, 0),
+        initialTotalPosts: total,
         featuredPosts,
-        boundaryCursor,
-        skipCount,
         ...filters,
         link: `/blog/page/${pageNumber}`,
         host,
@@ -66,7 +64,7 @@ export const getStaticProps: GetStaticProps<Props> = async (context) => {
     };
   } catch (error) {
     console.error("Error fetching blog page data:", error);
-    // Short revalidate so a Hashnode outage doesn't leave a cached 404 until the next deploy.
+    rethrowUnlessBuilding(error);
     return { notFound: true, revalidate: 10 };
   }
 };
@@ -79,11 +77,7 @@ const BlogPage = (props: Props) => {
     props.currentPage,
     null,
     props.initialPosts,
-    props.initialTotalPosts,
-    {
-      globalBoundaryCursor: props.boundaryCursor,
-      skipCount: props.skipCount,
-    }
+    props.initialTotalPosts
   );
 
   const title = `Page ${pagination.currentPage} of OpenMetadata Blog`;

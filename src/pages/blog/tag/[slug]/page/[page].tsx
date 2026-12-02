@@ -1,4 +1,4 @@
-import { GetServerSideProps } from "next";
+import { GetStaticPaths, GetStaticProps } from "next";
 import { useRouter } from "next/router";
 import FooterDev from "@/components/FooterDev/FooterDev";
 import BlogFilters from "@/components/blog/BlogFilters";
@@ -8,10 +8,19 @@ import {
   BLOG_LIST_TOP_ID,
   BLOG_SITE_HOST,
   HASHNODE_POST_BY_TAG_QUERY,
+  POST_COUNT_PER_PAGE,
 } from "@/constants/blog.constants";
 import { usePagination } from "@/hooks/usePagination";
 import { useBlogSearch } from "@/hooks/useBlogSearch";
-import { BlogTag, SeriesNode, getBlogFilters, getPosts, tagSlugToLabel } from "@/lib/hashnode";
+import {
+  BlogTag,
+  SeriesNode,
+  getBlogFilters,
+  getPosts,
+  postsConnection,
+  rethrowUnlessBuilding,
+  tagSlugToLabel,
+} from "@/lib/hashnode";
 
 interface Props {
   link: string;
@@ -22,11 +31,17 @@ interface Props {
   blogTags: BlogTag[];
 }
 
-export const getServerSideProps: GetServerSideProps<Props> = async (context) => {
-  const slug = String(context.params?.slug || "");
-  const pageNumber = parseInt(String(context.params?.page), 10);
-  if (Number.isNaN(pageNumber) || pageNumber < 2) {
-    return { notFound: true };
+// ISR like the other blog pages (see tag/[slug].tsx).
+export const getStaticPaths: GetStaticPaths = async () => ({
+  paths: [],
+  fallback: "blocking",
+});
+
+export const getStaticProps: GetStaticProps<Props> = async ({ params }) => {
+  const slug = String(params?.slug || "");
+  const pageNumber = parseInt(String(params?.page), 10);
+  if (Number.isNaN(pageNumber) || pageNumber < 2 || !/^[\w-]+$/.test(slug)) {
+    return { notFound: true, revalidate: 3600 };
   }
 
   try {
@@ -39,24 +54,25 @@ export const getServerSideProps: GetServerSideProps<Props> = async (context) => 
       getBlogFilters(),
     ]);
 
-    const postsData = postsResponse?.data?.publication?.posts;
-    const isTagged = postsData?.edges?.[0]?.node?.tags?.some((tag: { slug: string }) => tag.slug === slug);
-    if (!isTagged) {
-      return { notFound: true };
-    }
+    const postsData = postsConnection(postsResponse);
+    const isTagged = postsData.edges?.[0]?.node?.tags?.some((tag: { slug: string }) => tag.slug === slug);
+    const lastPage = Math.ceil((postsData.totalDocuments ?? 0) / POST_COUNT_PER_PAGE);
+    if (!isTagged || pageNumber > lastPage) return { notFound: true, revalidate: 60 };
 
     return {
       props: {
-        link: (context.resolvedUrl || `/blog/tag/${slug}/page/${pageNumber}`).split("?")[0],
+        link: `/blog/tag/${slug}/page/${pageNumber}`,
         host: BLOG_SITE_HOST,
         currentPage: pageNumber,
         slug,
         ...filters,
       },
+      revalidate: 60,
     };
   } catch (error) {
     console.error("Error validating tag for pagination:", error);
-    return { notFound: true };
+    rethrowUnlessBuilding(error);
+    return { notFound: true, revalidate: 10 };
   }
 };
 

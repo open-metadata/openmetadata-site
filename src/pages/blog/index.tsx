@@ -2,12 +2,7 @@ import { GetStaticProps } from "next";
 import FooterDev from "@/components/FooterDev/FooterDev";
 import BlogListing from "@/components/blog/BlogListing";
 import BlogMeta from "@/components/blog/BlogMeta";
-import {
-  HASHNODE_POST_QUERY,
-  POST_COUNT_PER_PAGE,
-  BLOG_TITLE,
-  BLOG_SITE_HOST,
-} from "@/constants/blog.constants";
+import { BLOG_TITLE, BLOG_SITE_HOST } from "@/constants/blog.constants";
 import { usePagination } from "@/hooks/usePagination";
 import { useBlogSearch } from "@/hooks/useBlogSearch";
 import {
@@ -17,13 +12,12 @@ import {
   SeriesNode,
   getBlogFilters,
   getFeaturedBlogPosts,
-  getPosts,
+  getPostsPage,
+  rethrowUnlessBuilding,
 } from "@/lib/hashnode";
 
 interface Props {
   featuredPosts: FeaturedItem[];
-  boundaryCursor: string | null;
-  skipCount: number;
   initialPosts: HashnodePostNode[];
   initialTotalPosts: number;
   initialSeries: SeriesNode[];
@@ -36,8 +30,6 @@ export const getStaticProps: GetStaticProps<Props> = async () => {
   const host = BLOG_SITE_HOST;
   const base = {
     featuredPosts: [] as FeaturedItem[],
-    boundaryCursor: null as string | null,
-    skipCount: 0,
     initialPosts: [] as HashnodePostNode[],
     initialTotalPosts: 0,
     initialSeries: [] as SeriesNode[],
@@ -47,31 +39,26 @@ export const getStaticProps: GetStaticProps<Props> = async () => {
   };
 
   try {
-    // Independent Hashnode calls — run together; only the posts query needs the featured cursor.
-    const [filters, { featuredPosts, boundaryCursor, skipCount }] = await Promise.all([
+    // Independent Hashnode calls — run together; only the posts query needs the featured ids.
+    const [filters, { featuredPosts, featuredIds }] = await Promise.all([
       getBlogFilters(),
       getFeaturedBlogPosts(),
     ]);
-    const postsRes = await getPosts(HASHNODE_POST_QUERY(), {
-      first: POST_COUNT_PER_PAGE,
-      after: boundaryCursor,
-    });
-    const postsData = postsRes?.data?.publication?.posts;
+    const { posts, total } = await getPostsPage(1, featuredIds);
 
     return {
       props: {
         ...base,
         ...filters,
         featuredPosts,
-        boundaryCursor,
-        skipCount,
-        initialPosts: (postsData?.edges || []).map((edge: { node: HashnodePostNode }) => edge.node),
-        initialTotalPosts: Math.max((postsData?.totalDocuments || 0) - skipCount, 0),
+        initialPosts: posts,
+        initialTotalPosts: total,
       },
       revalidate: 60,
     };
   } catch (e) {
     console.error("blog index: Hashnode fetch failed", e);
+    rethrowUnlessBuilding(e);
     return { props: base, revalidate: 10 };
   }
 };
@@ -84,11 +71,7 @@ const BlogIndex = (props: Props) => {
     1,
     null,
     props.initialPosts,
-    props.initialTotalPosts,
-    {
-      globalBoundaryCursor: props.boundaryCursor,
-      skipCount: props.skipCount,
-    }
+    props.initialTotalPosts
   );
 
   return (

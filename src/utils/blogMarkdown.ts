@@ -21,13 +21,20 @@ export const preprocessMarkdown = (markdown: string): string => {
   let out = markdown.replace(/!\[([^\]]*)\]\(data:image\/[^;]+;base64,[^)]+\)/g, "");
   // Hashnode image format: ![](url align="center") -> ![](url)
   out = out.replace(/!\[([^\]]*)\]\(([^)]+)\s+align="[^"]*"\)/g, "![$1]($2)");
-  // %[youtube-url] embeds
-  out = out.replace(
-    /%\[https?:\/\/(?:www\.)?youtube\.com\/watch\?v=([a-zA-Z0-9_-]+)[^\]]*\]/g,
-    (_m, id) => youTubeIframe(id)
-  );
+  // Hashnode %[url] embeds: YouTube becomes a player; any other provider (X, CodePen,
+  // Loom, ...) becomes a plain link rather than leaking the literal %[...] text.
+  out = out.replace(/%\[(https?:\/\/[^\]\s]+)\]/g, (_m, url: string) => {
+    const id = youTubeId(url);
+    return id ? youTubeIframe(id) : `<${url}>`;
+  });
   return out;
 };
+
+// watch?v=, youtu.be/, embed/, shorts/ and live/ URLs (IDs are 11 characters).
+const youTubeId = (url: string): string | null =>
+  url.match(
+    /^https?:\/\/(?:(?:www|m)\.)?(?:youtube\.com\/(?:watch\?(?:[^#]*&)?v=|embed\/|shorts\/|live\/)|youtu\.be\/)([\w-]{11})/
+  )?.[1] ?? null;
 
 export interface TocItem {
   title: string;

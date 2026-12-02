@@ -1,4 +1,4 @@
-import { GetServerSideProps } from "next";
+import { GetStaticPaths, GetStaticProps } from "next";
 import { useRouter } from "next/router";
 import FooterDev from "@/components/FooterDev/FooterDev";
 import BlogFilters from "@/components/blog/BlogFilters";
@@ -18,6 +18,8 @@ import {
   SeriesNode,
   getBlogFilters,
   getPosts,
+  postsConnection,
+  rethrowUnlessBuilding,
   tagSlugToLabel,
 } from "@/lib/hashnode";
 
@@ -31,8 +33,16 @@ interface Props {
   blogTags: BlogTag[];
 }
 
-export const getServerSideProps: GetServerSideProps<Props> = async (context) => {
-  const slug = String(context.params?.slug || "");
+// ISR like the other blog pages: cached and revalidated in the background, instead
+// of several live Hashnode calls on every request.
+export const getStaticPaths: GetStaticPaths = async () => ({
+  paths: [],
+  fallback: "blocking",
+});
+
+export const getStaticProps: GetStaticProps<Props> = async ({ params }) => {
+  const slug = String(params?.slug || "");
+  if (!/^[\w-]+$/.test(slug)) return { notFound: true, revalidate: 3600 };
 
   try {
     const [postsResponse, filters] = await Promise.all([
@@ -44,29 +54,29 @@ export const getServerSideProps: GetServerSideProps<Props> = async (context) => 
       getBlogFilters(),
     ]);
 
-    const postsData = postsResponse?.data?.publication?.posts;
-    const isTagged = postsData?.edges?.[0]?.node?.tags?.some((tag: { slug: string }) => tag.slug === slug);
-    if (!isTagged) {
-      return { notFound: true };
-    }
+    const postsData = postsConnection(postsResponse);
+    const isTagged = postsData.edges?.[0]?.node?.tags?.some((tag: { slug: string }) => tag.slug === slug);
+    if (!isTagged) return { notFound: true, revalidate: 60 };
 
     return {
       props: {
-        link: (context.resolvedUrl || `/blog/tag/${slug}`).split("?")[0],
+        link: `/blog/tag/${slug}`,
         host: BLOG_SITE_HOST,
         slug,
         initialPosts: postsData.edges.map((edge: { node: HashnodePostNode }) => edge.node),
         initialTotalPosts: postsData.totalDocuments,
         ...filters,
       },
+      revalidate: 60,
     };
   } catch (error) {
     console.error("Error fetching tag posts:", error);
-    return { notFound: true };
+    rethrowUnlessBuilding(error);
+    return { notFound: true, revalidate: 10 };
   }
 };
 
-const BlogTag = (props: Props) => {
+const BlogTagIndexPage = (props: Props) => {
   const router = useRouter();
   const slug = props.slug || String(router.query.slug || "");
   const label = tagSlugToLabel(slug);
@@ -116,4 +126,4 @@ const BlogTag = (props: Props) => {
   );
 };
 
-export default BlogTag;
+export default BlogTagIndexPage;

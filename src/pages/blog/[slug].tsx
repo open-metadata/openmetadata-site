@@ -15,7 +15,7 @@ import {
   HASHNODE_MAX_PAGE_SIZE,
   HASHNODE_POST_QUERY,
 } from "@/constants/blog.constants";
-import { BlogPostDetails, getPostBySlug, getPosts } from "@/lib/hashnode";
+import { BlogPostDetails, getPostBySlug, getPosts, rethrowUnlessBuilding } from "@/lib/hashnode";
 import { TocItem, renderBlogPost } from "@/utils/blogMarkdown";
 
 interface Props {
@@ -56,7 +56,9 @@ export const getStaticPaths: GetStaticPaths = async () => {
 
 export const getStaticProps: GetStaticProps<Props> = async ({ params }) => {
   const slug = String(params?.slug || "");
-  if (!slug) return { notFound: true };
+  // Hashnode slugs are letters, digits and hyphens; anything else can't be a post,
+  // so don't spend a Hashnode request on it.
+  if (!/^[\w-]+$/.test(slug)) return { notFound: true, revalidate: 3600 };
 
   try {
     const post = await getPostBySlug(slug);
@@ -75,6 +77,7 @@ export const getStaticProps: GetStaticProps<Props> = async ({ params }) => {
     };
   } catch (e) {
     console.error("blog post: Hashnode fetch failed", e);
+    rethrowUnlessBuilding(e);
     return { notFound: true, revalidate: 10 };
   }
 };

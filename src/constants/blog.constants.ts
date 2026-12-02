@@ -28,8 +28,8 @@ export const POPULAR_TAG_COUNT = 8;
 export const BLOG_SEARCH_MIN_LENGTH = 2;
 
 // Slugs pinned to the Featured block, in order. Missing slugs are skipped.
-// Keep at 2 — getFeaturedBlogPosts appends the newest unpinned post as the 3rd
-// slot (1 lead + 2 stacked), matching getcollate.
+// Keep at 2 — getFeaturedBlogPosts appends the newest unpinned post with a cover
+// (from the newest 10) as the 3rd slot (1 lead + 2 stacked), matching getcollate.
 export const BLOG_FEATURED_SLUGS: string[] = [
   "announcing-openmetadata-2-1-your-business-definitions-in-the-context-graph",
   "announcing-openmetadata-2-0-the-open-context-layer-for-ai-agents",
@@ -52,7 +52,7 @@ export const BLOG_TAG_LABEL_OVERRIDES: Record<string, string> = {
   sql: "SQL",
 };
 
-// Cursor-only: used to skip earlier pages without downloading their posts.
+// Ids and cursors only: used to walk past earlier pages without downloading their posts.
 export const HASHNODE_POST_CURSOR_QUERY = () => `
 query PostCursor_${Date.now()}($after: String, $first: Int!) {
   publication(host: "${HASHNODE_PUBLICATION_HOST}") {
@@ -61,6 +61,12 @@ query PostCursor_${Date.now()}($after: String, $first: Int!) {
       pageInfo {
         hasNextPage
         endCursor
+      }
+      edges {
+        cursor
+        node {
+          id
+        }
       }
     }
   }
@@ -124,9 +130,8 @@ query FeaturedPosts_${Date.now()} {
     ${BLOG_FEATURED_SLUGS.map(
       (slug, i) => `pinned${i}: post(slug: "${slug}") {${FEATURED_POST_FIELDS}}`
     ).join("\n    ")}
-    posts(first: ${BLOG_FEATURED_SLUGS.length + 1}) {
+    posts(first: 10) {
       edges {
-        cursor
         node {${FEATURED_POST_FIELDS}}
       }
     }
@@ -134,10 +139,10 @@ query FeaturedPosts_${Date.now()} {
 }
 `;
 
-export const getHashnodePostDetailsQuery = (postSlug: string) => `
-query PostDetails_${Date.now()} {
+export const HASHNODE_POST_DETAILS_QUERY = () => `
+query PostDetails_${Date.now()}($slug: String!) {
   publication(host: "${HASHNODE_PUBLICATION_HOST}") {
-    post(slug: "${postSlug}") {
+    post(slug: $slug) {
       id
       title
       slug
@@ -263,10 +268,26 @@ query SearchPosts_${Date.now()}($first: Int!, $after: String, $query: String!) {
 }
 `;
 
-export const HASHNODE_SERIES_LIST = () => `
-query SeriesList_${Date.now()}($first: Int!) {
+export const HASHNODE_SERIES_QUERY = () => `
+query Series_${Date.now()}($slug: String!) {
   publication(host: "${HASHNODE_PUBLICATION_HOST}") {
-    seriesList(first: $first) {
+    series(slug: $slug) {
+      id
+      name
+      slug
+    }
+  }
+}
+`;
+
+export const HASHNODE_SERIES_LIST = () => `
+query SeriesList_${Date.now()}($first: Int!, $after: String) {
+  publication(host: "${HASHNODE_PUBLICATION_HOST}") {
+    seriesList(first: $first, after: $after) {
+      pageInfo {
+        hasNextPage
+        endCursor
+      }
       edges {
         node {
           id

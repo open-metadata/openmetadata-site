@@ -16,8 +16,11 @@ import {
   SeriesNode,
   getBlogFilters,
   getFeaturedBlogPosts,
+  getSeriesBySlug,
   getSeriesPostCount,
   getSeriesPosts,
+  publicationOf,
+  rethrowUnlessBuilding,
 } from "@/lib/hashnode";
 
 interface Props {
@@ -39,17 +42,15 @@ export const getStaticPaths: GetStaticPaths = async () => ({
 export const getStaticProps: GetStaticProps<Props> = async ({ params }) => {
   const seriesSlug = String(params?.series || "");
 
+  if (!/^[\w-]+$/.test(seriesSlug)) return { notFound: true, revalidate: 3600 };
+
   try {
-    const [{ featuredPosts }, filters] = await Promise.all([
+    const [{ featuredPosts }, filters, selectedSeriesData] = await Promise.all([
       getFeaturedBlogPosts(),
       getBlogFilters(),
+      getSeriesBySlug(seriesSlug),
     ]);
-
-    const selectedSeriesData = filters.initialSeries.find((s: SeriesNode) => s.slug === seriesSlug);
-    if (!selectedSeriesData) {
-      // Expires: the series list can come back empty when Hashnode is down.
-      return { notFound: true, revalidate: 60 };
-    }
+    if (!selectedSeriesData) return { notFound: true, revalidate: 60 };
 
     const [postsResponse, totalPosts] = await Promise.all([
       getSeriesPosts(HASHNODE_SERIES_POSTS_QUERY(), {
@@ -58,7 +59,7 @@ export const getStaticProps: GetStaticProps<Props> = async ({ params }) => {
       }),
       getSeriesPostCount(seriesSlug),
     ]);
-    const postsData = postsResponse?.data?.publication?.series?.posts;
+    const postsData = publicationOf(postsResponse).series?.posts;
 
     return {
       props: {
@@ -74,6 +75,7 @@ export const getStaticProps: GetStaticProps<Props> = async ({ params }) => {
     };
   } catch (error) {
     console.error("Error fetching series page data:", error);
+    rethrowUnlessBuilding(error);
     return { notFound: true, revalidate: 10 };
   }
 };
