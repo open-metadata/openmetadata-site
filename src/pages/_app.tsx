@@ -10,6 +10,11 @@ import Layout from "@/components/Layout/Layout";
 import RouteProgress from "@/components/RouteProgress";
 import metropolis from "@/fonts/metropolis";
 import { PAGE_METADATA, PageMetadata } from "@/constants/pageMetadata";
+import {
+  DEFAULT_IMAGE,
+  absoluteUrl,
+  buildStructuredData,
+} from "@/utils/structuredData";
 
 const GTM_ID = "GTM-554C968W";
 // GTM waits for the first interaction (or the fallback timer) so its tags stay off the initial load.
@@ -55,11 +60,20 @@ export default function App({ Component, pageProps }: AppProps) {
   const pageTitle = pageMeta?.title ?? DEFAULT_TITLE;
   const pageDescription = pageMeta?.description ?? DEFAULT_DESCRIPTION;
 
-  const canonicalUrl = (pageProps.link ?? router.asPath).split("?")[0]
+  const canonicalUrl =
+    pageMeta?.canonical ?? (pageProps.link ?? router.asPath).split("?")[0]
   const markdownUrl =
     !canonicalUrl || canonicalUrl === "/"
       ? "https://open-metadata.org/index.md"
       : `https://open-metadata.org${canonicalUrl.replace(/\/$/, "")}.md`
+
+  const pageImage = absoluteUrl(pageMeta?.image ?? DEFAULT_IMAGE);
+  const structuredData = buildStructuredData({
+    path: canonicalUrl,
+    title: pageTitle,
+    description: pageDescription,
+    meta: pageMeta,
+  });
 
   useEffect(() => {
     if (typeof window !== "undefined") {
@@ -135,25 +149,34 @@ export default function App({ Component, pageProps }: AppProps) {
         {/* Open Graph tags start  */}
         <meta property="og:title" content={pageTitle} />
         <meta property="og:description" content={pageDescription} />
+        <meta property="og:image" content={pageImage} />
         <meta
-          property="og:image"
-          content="https://open-metadata.org/assets/favicon.png"
+          property="og:type"
+          content={pageMeta?.schemaType === "Article" ? "article" : "website"}
         />
-        <meta property="og:type" content="metadata tool" />
         {/* Open Graph tags end */}
 
         {/* Twitter Card start */}
-        <meta name="twitter:card" content="summary" />
+        <meta
+          name="twitter:card"
+          content={pageMeta?.image ? "summary_large_image" : "summary"}
+        />
         <meta name="twitter:site" content="https://open-metadata.org" />
         <meta name="twitter:title" content={pageTitle} />
         <meta name="twitter:description" content={pageDescription} />
-        <meta
-          name="twitter:image"
-          content="https://open-metadata.org/assets/favicon.png"
-        />
+        <meta name="twitter:image" content={pageImage} />
         {/* Twitter Card end */}
 
         <title>{pageTitle}</title>
+        {structuredData && (
+          <script
+            type="application/ld+json"
+            // "<" is escaped so page text can never close the script tag.
+            dangerouslySetInnerHTML={{
+              __html: JSON.stringify(structuredData).replace(/</g, "\\u003c"),
+            }}
+          />
+        )}
       </Head>
       <style jsx global>{`
         :root {
