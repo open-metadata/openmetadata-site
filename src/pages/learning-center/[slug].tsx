@@ -44,15 +44,17 @@ export const getStaticPaths: GetStaticPaths = async () => {
 
 export const getStaticProps: GetStaticProps = async ({ params }) => {
     const slug = params?.slug as string
-    const mdPath = path.join(CONTENT_DIR, `${slug}.md`)
-    const mdxPath = path.join(CONTENT_DIR, `${slug}.mdx`)
-    const filePath = fs.existsSync(mdxPath) ? mdxPath : mdPath
+    // Open only a file that is in the content folder (.mdx first), so the path comes
+    // from the folder listing and never from the URL.
+    const files = fs.readdirSync(CONTENT_DIR)
+    const fileName =
+        files.find((f) => f === `${slug}.mdx`) ?? files.find((f) => f === `${slug}.md`)
 
-    if (!fs.existsSync(filePath)) {
+    if (!fileName) {
         return { notFound: true }
     }
 
-    const raw = fs.readFileSync(filePath, 'utf8')
+    const raw = fs.readFileSync(path.join(CONTENT_DIR, fileName), 'utf8')
     const { data: frontmatter, content } = matter(raw)
     const cleaned = cleanMarkdownContent(content)
 
