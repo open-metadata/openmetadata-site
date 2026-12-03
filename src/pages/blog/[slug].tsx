@@ -8,6 +8,7 @@ import CoverImage from "@/components/blog/CoverImage";
 import KeepReading from "@/components/blog/KeepReading";
 import LeftPanel from "@/components/blog/LeftPanel";
 import {
+  BLOG_SHOW_AUTHOR,
   BLOG_TITLE,
   HASHNODE_MAX_PAGE_SIZE,
   HASHNODE_POST_QUERY,
@@ -144,36 +145,38 @@ const BlogPostPage = ({ post, html, toc }: Props) => {
               {fmtDate(post.publishedAt)}
               {post.readTimeInMinutes ? ` · ${post.readTimeInMinutes} min read` : ""}
             </div>
-            <div className="flex items-center gap-2 mt-4">
-              {post.author ? (
-                post.author.profilePicture && (
-                  // Plain <img>: writers' photos can be on any host (Google, GitHub, Hashnode),
-                  // which next/image would reject unless each one were allow-listed.
-                  <img
-                    src={post.author.profilePicture}
+            {BLOG_SHOW_AUTHOR && (
+              <div className="flex items-center gap-2 mt-4">
+                {post.author ? (
+                  post.author.profilePicture && (
+                    // Plain <img>: writers' photos can be on any host (Google, GitHub, Hashnode),
+                    // which next/image would reject unless each one were allow-listed.
+                    <img
+                      src={post.author.profilePicture}
+                      alt=""
+                      width={32}
+                      height={32}
+                      referrerPolicy="no-referrer"
+                      className="rounded-full"
+                      onError={(e) => {
+                        e.currentTarget.style.display = "none";
+                      }}
+                    />
+                  )
+                ) : (
+                  <Image
+                    src="/assets/favicon.png"
                     alt=""
                     width={32}
                     height={32}
-                    referrerPolicy="no-referrer"
                     className="rounded-full"
-                    onError={(e) => {
-                      e.currentTarget.style.display = "none";
-                    }}
                   />
-                )
-              ) : (
-                <Image
-                  src="/assets/favicon.png"
-                  alt=""
-                  width={32}
-                  height={32}
-                  className="rounded-full"
-                />
-              )}
-              <span className="text-lg font-medium text-black">
-                {post.author?.name ?? "OpenMetadata"}
-              </span>
-            </div>
+                )}
+                <span className="text-lg font-medium text-black">
+                  {post.author?.name ?? "OpenMetadata"}
+                </span>
+              </div>
+            )}
           </div>
           {/* Fixed 1.91:1 box (Hashnode's standard cover size) reserves the space before
               the image loads, so the header doesn't shift. object-contain shows covers
