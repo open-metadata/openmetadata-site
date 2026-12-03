@@ -4,17 +4,15 @@ import { useRef } from "react";
 import { useHideBrokenImages } from "@/hooks/useHideBrokenImages";
 import FooterDev from "@/components/FooterDev/FooterDev";
 import ParamLink from "@/components/ParamLink";
-import BlogMeta from "@/components/blog/BlogMeta";
 import CoverImage from "@/components/blog/CoverImage";
 import KeepReading from "@/components/blog/KeepReading";
 import LeftPanel from "@/components/blog/LeftPanel";
-import StructuredData from "@/components/blog/StructuredData";
 import {
-  BLOG_SITE_HOST,
   BLOG_TITLE,
   HASHNODE_MAX_PAGE_SIZE,
   HASHNODE_POST_QUERY,
 } from "@/constants/blog.constants";
+import { PageMetadata } from "@/constants/pageMetadata";
 import {
   BlogPostDetails,
   getPostBySlug,
@@ -29,7 +27,8 @@ interface Props {
   html: string;
   toc: TocItem[];
   link: string;
-  host: string;
+  // Head tags and structured data, rendered by _app.tsx.
+  meta: PageMetadata;
 }
 
 export const getStaticPaths: GetStaticPaths = async () => {
@@ -62,6 +61,15 @@ export const getStaticPaths: GetStaticPaths = async () => {
   }
 };
 
+// Many imported posts' SEO descriptions are the opening of the post: the title, a blank
+// line, then the text. Use one line of text without the repeated title.
+const metaDescription = (post: BlogPostDetails) => {
+  const text = (post.seo?.description || post.brief || "").replace(/\s+/g, " ").trim();
+  const title = post.title.replace(/\s+/g, " ").trim();
+  const withoutTitle = text.startsWith(title) ? text.slice(title.length).trim() : text;
+  return withoutTitle || text;
+};
+
 export const getStaticProps: GetStaticProps<Props> = async ({ params }) => {
   const slug = String(params?.slug || "");
   // Hashnode slugs are letters, digits and hyphens; anything else can't be a post,
@@ -72,6 +80,7 @@ export const getStaticProps: GetStaticProps<Props> = async ({ params }) => {
     const post = await getPostBySlug(slug);
     if (!post) return { notFound: true, revalidate: 60 };
     const { html, toc } = renderBlogPost(post.markdown);
+    const description = metaDescription(post);
 
     return {
       props: {
@@ -79,7 +88,14 @@ export const getStaticProps: GetStaticProps<Props> = async ({ params }) => {
         html,
         toc,
         link: `/blog/${slug}`,
-        host: BLOG_SITE_HOST,
+        meta: {
+          title: `${post.seo?.title || post.title} | ${BLOG_TITLE}`,
+          breadcrumb: post.title,
+          schemaType: "Article",
+          datePublished: post.publishedAt,
+          ...(description && { description }),
+          ...(post.coverImage && { image: post.coverImage }),
+        },
       },
       revalidate: 60,
     };
@@ -99,45 +115,12 @@ const fmtDate = (iso: string) =>
     timeZone: "UTC",
   });
 
-const BlogPostPage = ({ post, html, toc, link, host }: Props) => {
+const BlogPostPage = ({ post, html, toc }: Props) => {
   const bodyRef = useRef<HTMLDivElement>(null);
   useHideBrokenImages(bodyRef, html);
 
-  const title = `${post.seo?.title || post.title} | ${BLOG_TITLE}`;
-  const description = post.seo?.description || undefined;
-
-  const structuredData = {
-    "@context": "https://schema.org",
-    "@type": "BlogPosting",
-    headline: post.title,
-    datePublished: post.publishedAt,
-    image: post.coverImage || undefined,
-    author: post.author
-      ? { "@type": "Person", name: post.author.name }
-      : { "@type": "Organization", name: "OpenMetadata" },
-    publisher: {
-      "@type": "Organization",
-      name: "OpenMetadata",
-      url: host,
-    },
-    mainEntityOfPage: `${host}${link}`,
-    description,
-  };
-
   return (
     <div>
-      <BlogMeta
-        link={link}
-        host={host}
-        metaData={{
-          title,
-          description,
-          ogimage: post.coverImage || undefined,
-          keywords: post.tags.map((t) => t.slug).join(", "),
-        }}
-      />
-      <StructuredData data={structuredData} />
-
       <header className="bg-gradient-to-t from-[#f2edfd] to-white mt-9 md:mt-16">
         <div className="max-w-[1440px] mx-auto px-6 md:px-10 xl:px-16 pt-32 pb-24 grid gap-8 md:grid-cols-2 items-center">
           <div>
@@ -161,20 +144,36 @@ const BlogPostPage = ({ post, html, toc, link, host }: Props) => {
               {fmtDate(post.publishedAt)}
               {post.readTimeInMinutes ? ` · ${post.readTimeInMinutes} min read` : ""}
             </div>
-            {post.author && (
-              <div className="flex items-center gap-2 mt-4">
-                {post.author.profilePicture && (
-                  <Image
+            <div className="flex items-center gap-2 mt-4">
+              {post.author ? (
+                post.author.profilePicture && (
+                  // Plain <img>: writers' photos can be on any host (Google, GitHub, Hashnode),
+                  // which next/image would reject unless each one were allow-listed.
+                  <img
                     src={post.author.profilePicture}
-                    alt={post.author.name}
+                    alt=""
                     width={32}
                     height={32}
+                    referrerPolicy="no-referrer"
                     className="rounded-full"
+                    onError={(e) => {
+                      e.currentTarget.style.display = "none";
+                    }}
                   />
-                )}
-                <span className="text-lg font-medium text-black">{post.author.name}</span>
-              </div>
-            )}
+                )
+              ) : (
+                <Image
+                  src="/assets/favicon.png"
+                  alt=""
+                  width={32}
+                  height={32}
+                  className="rounded-full"
+                />
+              )}
+              <span className="text-lg font-medium text-black">
+                {post.author?.name ?? "OpenMetadata"}
+              </span>
+            </div>
           </div>
           {/* Fixed 1.91:1 box (Hashnode's standard cover size) reserves the space before
               the image loads, so the header doesn't shift. object-contain shows covers

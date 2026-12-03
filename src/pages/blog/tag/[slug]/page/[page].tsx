@@ -2,9 +2,9 @@ import { GetStaticPaths, GetStaticProps } from "next";
 import { useRouter } from "next/router";
 import FooterDev from "@/components/FooterDev/FooterDev";
 import BlogFilters from "@/components/blog/BlogFilters";
-import BlogMeta from "@/components/blog/BlogMeta";
 import BlogPostList from "@/components/blog/BlogPostList";
-import { BLOG_LIST_TOP_ID, BLOG_SITE_HOST } from "@/constants/blog.constants";
+import { BLOG_LIST_TOP_ID, BLOG_TITLE } from "@/constants/blog.constants";
+import { PageMetadata } from "@/constants/pageMetadata";
 import { usePagination } from "@/hooks/usePagination";
 import { useBlogSearch } from "@/hooks/useBlogSearch";
 import {
@@ -20,7 +20,7 @@ import {
 
 interface Props {
   link: string;
-  host: string;
+  meta: PageMetadata;
   currentPage: number;
   slug: string;
   initialPosts: HashnodePostNode[];
@@ -53,7 +53,10 @@ export const getStaticProps: GetStaticProps<Props> = async ({ params }) => {
     return {
       props: {
         link: `/blog/tag/${slug}/page/${pageNumber}`,
-        host: BLOG_SITE_HOST,
+        meta: {
+          title: `${tagSlugToLabel(slug)} — Page ${pageNumber} | ${BLOG_TITLE}`,
+          description: `Blog posts tagged with ${tagSlugToLabel(slug)}`,
+        },
         currentPage: pageNumber,
         slug,
         initialPosts: posts,
@@ -79,15 +82,6 @@ const BlogTagPage = (props: Props) => {
 
   return (
     <div className="mt-16 md:mt-20 max-w-[1440px] mx-auto">
-      <BlogMeta
-        link={props.link}
-        host={props.host}
-        metaData={{
-          title: `${label} | OpenMetadata Blog — Page ${props.currentPage}`,
-          description: `Blog posts tagged with ${label}`,
-          keywords: slug || "",
-        }}
-      />
       <div className="py-10 px-5 md:px-10 xl:px-16">
         <BlogFilters
           series={props.initialSeries}

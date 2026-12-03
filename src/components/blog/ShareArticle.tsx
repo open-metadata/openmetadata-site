@@ -1,4 +1,4 @@
-import { BLOG_SITE_HOST } from "@/constants/blog.constants";
+import { SITE_URL } from "@/utils/structuredData";
 
 // Same icon buttons as the learning center's share panel (DetailsPageRightPanel).
 // Plain <a> rather than ParamLink: ParamLink appends the page's query string,
@@ -7,7 +7,8 @@ const buttonClass =
   "cursor-pointer flex justify-center items-center bg-gray-200 px-[6px] py-1 rounded-[6px] hover:bg-gray-300 transition-colors text-black";
 
 const ShareArticle = ({ slug }: { slug: string }) => {
-  const url = `${BLOG_SITE_HOST}/blog/${slug}`;
+  // Matches the canonical URL _app.tsx sets.
+  const url = `${SITE_URL}/blog/${slug}`;
   return (
     <div className="mt-5 pl-4">
       <h2 className="text-[24px] text-black font-semibold mb-4 leading-snug">Share this article</h2>

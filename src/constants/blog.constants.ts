@@ -7,9 +7,8 @@ export const HASHNODE_PUBLICATION_HOST =
 export const HASHNODE_PUBLICATION_ID =
   process.env.HASHNODE_PUBLICATION_ID || "6b074fae218433dc2fcd383f";
 
-export const BLOG_SITE_HOST = process.env.HOST_NAME || "https://www.open-metadata.org";
-
 export const BLOG_TITLE = "OpenMetadata Blog";
+export const BLOG_DESCRIPTION = "News, releases, and ideas from the OpenMetadata community.";
 
 export const POST_COUNT_PER_PAGE = 6;
 
@@ -144,8 +143,10 @@ query PostDetails_${Date.now()}($slug: String!) {
       id
       title
       slug
+      brief
       author {
         name
+        username
         profilePicture
       }
       publishedAt

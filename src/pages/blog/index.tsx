@@ -1,8 +1,8 @@
 import { GetStaticProps } from "next";
 import FooterDev from "@/components/FooterDev/FooterDev";
 import BlogListing from "@/components/blog/BlogListing";
-import BlogMeta from "@/components/blog/BlogMeta";
-import { BLOG_TITLE, BLOG_SITE_HOST } from "@/constants/blog.constants";
+import { BLOG_DESCRIPTION, BLOG_TITLE } from "@/constants/blog.constants";
+import { PageMetadata } from "@/constants/pageMetadata";
 import { usePagination } from "@/hooks/usePagination";
 import { useBlogSearch } from "@/hooks/useBlogSearch";
 import {
@@ -23,11 +23,10 @@ interface Props {
   initialSeries: SeriesNode[];
   blogTags: BlogTag[];
   link: string;
-  host: string;
+  meta: PageMetadata;
 }
 
 export const getStaticProps: GetStaticProps<Props> = async () => {
-  const host = BLOG_SITE_HOST;
   const base = {
     featuredPosts: [] as FeaturedItem[],
     initialPosts: [] as HashnodePostNode[],
@@ -35,7 +34,11 @@ export const getStaticProps: GetStaticProps<Props> = async () => {
     initialSeries: [] as SeriesNode[],
     blogTags: [] as BlogTag[],
     link: "/blog",
-    host,
+    meta: {
+      title: `${BLOG_TITLE} | OpenMetadata`,
+      breadcrumb: "Blog",
+      description: BLOG_DESCRIPTION,
+    },
   };
 
   try {
@@ -69,15 +72,6 @@ const BlogIndex = (props: Props) => {
 
   return (
     <div className="mt-16 md:mt-20">
-      <BlogMeta
-        link={props.link}
-        host={props.host}
-        metaData={{
-          title: `${BLOG_TITLE} | OpenMetadata`,
-          description: "News, releases, and ideas from the OpenMetadata community.",
-          keywords: "OpenMetadata, data catalog, metadata, open source",
-        }}
-      />
       <BlogListing
         featuredPosts={props.featuredPosts}
         series={props.initialSeries}

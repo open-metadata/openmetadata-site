@@ -52,6 +52,7 @@ const softwareApplication = (description: string) => ({
 const SECTIONS = [
   { prefix: "/case-study/", name: "Case Studies", path: "/case-studies" },
   { prefix: "/learning-center/", name: "Learning Center", path: "/learning-center" },
+  { prefix: "/blog/", name: "Blog", path: "/blog" },
 ];
 
 // "Metadata Search: ... | OpenMetadata Learning Center" -> "Metadata Search: ..."

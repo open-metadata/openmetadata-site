@@ -1,8 +1,8 @@
 import { GetStaticPaths, GetStaticProps } from "next";
 import FooterDev from "@/components/FooterDev/FooterDev";
 import BlogListing from "@/components/blog/BlogListing";
-import BlogMeta from "@/components/blog/BlogMeta";
-import { BLOG_SITE_HOST } from "@/constants/blog.constants";
+import { BLOG_TITLE } from "@/constants/blog.constants";
+import { PageMetadata } from "@/constants/pageMetadata";
 import { usePagination } from "@/hooks/usePagination";
 import { useBlogSearch } from "@/hooks/useBlogSearch";
 import {
@@ -27,7 +27,7 @@ interface Props {
   initialSeries: SeriesNode[];
   blogTags: BlogTag[];
   link: string;
-  host: string;
+  meta: PageMetadata;
 }
 
 export const getStaticPaths: GetStaticPaths = async () => ({
@@ -61,7 +61,10 @@ export const getStaticProps: GetStaticProps<Props> = async ({ params }) => {
         selectedSeriesData,
         ...filters,
         link: `/blog/series/${seriesSlug}/page/${pageNumber}`,
-        host: BLOG_SITE_HOST,
+        meta: {
+          title: `${selectedSeriesData.name} — Page ${pageNumber} | ${BLOG_TITLE}`,
+          description: `Posts in the ${selectedSeriesData.name} series`,
+        },
       },
       revalidate: 60,
     };
@@ -79,14 +82,6 @@ const BlogSeriesPaginatedPage = (props: Props) => {
 
   return (
     <div className="mt-16 md:mt-20">
-      <BlogMeta
-        link={props.link}
-        host={props.host}
-        metaData={{
-          title: `${selectedSeriesData.name} | OpenMetadata Blog — Page ${props.currentPage}`,
-          description: `Posts in the ${selectedSeriesData.name} series`,
-        }}
-      />
       <BlogListing
         featuredPosts={props.featuredPosts}
         series={props.initialSeries}

@@ -1,8 +1,8 @@
 import { GetStaticPaths, GetStaticProps } from "next";
 import FooterDev from "@/components/FooterDev/FooterDev";
 import BlogListing from "@/components/blog/BlogListing";
-import BlogMeta from "@/components/blog/BlogMeta";
-import { BLOG_SITE_HOST, BLOG_TITLE } from "@/constants/blog.constants";
+import { BLOG_DESCRIPTION, BLOG_TITLE } from "@/constants/blog.constants";
+import { PageMetadata } from "@/constants/pageMetadata";
 import { usePagination } from "@/hooks/usePagination";
 import { useBlogSearch } from "@/hooks/useBlogSearch";
 import {
@@ -25,7 +25,7 @@ interface Props {
   initialSeries: SeriesNode[];
   blogTags: BlogTag[];
   link: string;
-  host: string;
+  meta: PageMetadata;
 }
 
 export const getStaticPaths: GetStaticPaths = async () => ({
@@ -39,7 +39,6 @@ export const getStaticProps: GetStaticProps<Props> = async (context) => {
     return { notFound: true };
   }
 
-  const host = BLOG_SITE_HOST;
   try {
     const [{ featuredPosts, featuredIds }, filters] = await Promise.all([
       getFeaturedBlogPosts(),
@@ -59,7 +58,7 @@ export const getStaticProps: GetStaticProps<Props> = async (context) => {
         featuredPosts,
         ...filters,
         link: `/blog/page/${pageNumber}`,
-        host,
+        meta: { title: `Page ${pageNumber} | ${BLOG_TITLE}`, description: BLOG_DESCRIPTION },
       },
       revalidate: 60,
     };
@@ -78,14 +77,6 @@ const BlogPage = (props: Props) => {
 
   return (
     <div className="mt-16 md:mt-20">
-      <BlogMeta
-        link={props.link}
-        host={props.host}
-        metaData={{
-          title: `${title} | ${BLOG_TITLE}`,
-          description: "News, releases, and ideas from the OpenMetadata community.",
-        }}
-      />
       <BlogListing
         featuredPosts={props.featuredPosts}
         series={props.initialSeries}
