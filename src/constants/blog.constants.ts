@@ -12,6 +12,11 @@ export const BLOG_DESCRIPTION = "News, releases, and ideas from the OpenMetadata
 
 export const POST_COUNT_PER_PAGE = 6;
 
+// Show the author name and photo on post pages. Off while imported posts still carry
+// the import's default author: turn back on once real authors are remapped in Hashnode.
+// Author data stays in the page props; JSON-LD credits the organization either way.
+export const BLOG_SHOW_AUTHOR = false;
+
 export const BLOG_POSTS_GRID_ID = "blog-posts";
 
 // Heading above the post grid ("Latest posts", tag name, ...). Page changes scroll here;
