@@ -141,7 +141,7 @@ The OpenMetadata AI SDK (https://github.com/open-metadata/ai-sdk) provides progr
 - Overview: https://open-metadata.org/mcp
 - How-To Guide: https://docs.open-metadata.org/latest/how-to-guides/mcp
 - Connection Guide: https://docs.open-metadata.org/latest/how-to-guides/mcp/connect
-- Blog Post: https://blog.open-metadata.org/introducing-the-model-context-protocol-mcp-in-openmetadata-e757385f4fb2
+- Blog Post: https://open-metadata.org/blog/introducing-the-model-context-protocol-mcp-in-openmetadata
 - AI SDK: https://github.com/open-metadata/ai-sdk
 
 ## Connectors (150+ Pre-Built)
@@ -337,7 +337,7 @@ For full release history: https://github.com/open-metadata/OpenMetadata/releases
 - YouTube: https://www.youtube.com/@OpenMetadataChannel (41,000+ subscribers)
 - Meetup: https://www.meetup.com/openmetadata-meetup-group/ (monthly community meetings)
 - Twitter/X: @open_metadata
-- Blog: https://blog.open-metadata.org/
+- Blog: https://open-metadata.org/blog
 
 ### For Developers
 - Python SDK: https://docs.open-metadata.org/latest/sdk/python

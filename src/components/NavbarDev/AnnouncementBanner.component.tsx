@@ -7,8 +7,7 @@ const AnnouncementBanner = () => {
         OpenMetadata 2.1: your business ontology on open RDF, queryable by agents.{" "}
         <ParamLink
           name="See what's new"
-          href="https://blog.open-metadata.org/announcing-openmetadata-2-1-your-business-definitions-in-the-context-graph-54c65a6c6749"
-          target="_blank"
+          href="/blog/announcing-openmetadata-2-1-your-business-definitions-in-the-context-graph"
           className="underline font-semibold"
         />{" "}
         🚀

@@ -72,7 +72,7 @@ No Kafka. No graph database. OpenMetadata uses PostgreSQL/MySQL + Elasticsearch 
 - [GitHub Discussions](https://github.com/open-metadata/OpenMetadata/discussions)
 - [YouTube](https://www.youtube.com/@OpenMetadataChannel) — 41,000+ subscribers
 - [Monthly Meetups](https://www.meetup.com/openmetadata-meetup-group/)
-- [Twitter/X](https://twitter.com/open_metadata) | [Blog](https://blog.open-metadata.org/)
+- [Twitter/X](https://twitter.com/open_metadata) | [Blog](https://open-metadata.org/blog)
 
 ## About
 
