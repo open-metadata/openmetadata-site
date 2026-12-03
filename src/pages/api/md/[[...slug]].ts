@@ -7,6 +7,18 @@ import TurndownService from "turndown";
 const SAFE_SEGMENT = /^[a-zA-Z0-9._~%-]+$/;
 const DOT_SEGMENT = /^\.+$/;
 
+// Building a page's markdown fetches and converts the whole HTML page, so Netlify's CDN
+// keeps the result: an hour fresh, then served stale for up to a day while it rebuilds
+// in the background. Not-found answers are kept briefly, errors not at all. Browsers
+// always check with the CDN, and every deploy clears it.
+const CDN_CACHE_PAGE = "public, durable, s-maxage=3600, stale-while-revalidate=86400";
+const CDN_CACHE_NOT_FOUND = "public, durable, s-maxage=300";
+
+const cacheFor = (res: NextApiResponse, cdnCacheControl: string) =>
+  res
+    .setHeader("Cache-Control", "public, max-age=0, must-revalidate")
+    .setHeader("Netlify-CDN-Cache-Control", cdnCacheControl);
+
 export default async function handler(
   req: NextApiRequest,
   res: NextApiResponse
@@ -45,21 +57,31 @@ export default async function handler(
       const target = location ? new URL(location, fetchUrl) : null;
       if (target && target.origin === fetchUrl.origin) {
         const targetPath = target.pathname.replace(/\/$/, "");
+        cacheFor(res, CDN_CACHE_PAGE);
         res.redirect(301, `${targetPath || "/index"}.md`);
         return;
       }
-      res
+      cacheFor(res, CDN_CACHE_NOT_FOUND)
         .status(404)
         .setHeader("Content-Type", "text/plain; charset=utf-8")
         .send("Page not found");
       return;
     }
 
-    if (!response.ok) {
-      res
+    if (response.status === 404 || response.status === 410) {
+      cacheFor(res, CDN_CACHE_NOT_FOUND)
         .status(404)
         .setHeader("Content-Type", "text/plain; charset=utf-8")
         .send("Page not found");
+      return;
+    }
+
+    // Any other failure of the page itself is passed on uncached, not as "not found".
+    if (!response.ok) {
+      res
+        .status(502)
+        .setHeader("Content-Type", "text/plain; charset=utf-8")
+        .send("Page unavailable");
       return;
     }
 
@@ -145,7 +167,7 @@ export default async function handler(
 
     const markdown = turndownService.turndown(content);
 
-    res
+    cacheFor(res, CDN_CACHE_PAGE)
       .status(200)
       .setHeader("Content-Type", "text/markdown; charset=utf-8")
       .setHeader("X-Robots-Tag", noindex ? "noindex" : "index, follow");
