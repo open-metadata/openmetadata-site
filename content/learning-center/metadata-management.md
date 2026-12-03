@@ -72,7 +72,7 @@ Properly managed administrative metadata is crucial for meeting regulatory requi
 
 ### Data Discovery
 
-<a href="/learning-center/data-discovery" className="md-link">Data discovery</a> refers to the systematic identification and indexing of data assets across databases, data lakes, applications, and filesystems. Metadata management supports this process by automatically scanning technical environments and collecting descriptive metadata such as schemas, tables, fields, and usage signals. These assets are then exposed through a centralized catalog with search and filtering capabilities. As a result, users can locate relevant datasets without relying on institutional knowledge or manual documentation.
+<a href="https://www.getcollate.io/learning-center/data-discovery" className="md-link" target="_blank" rel="noopener noreferrer">Data discovery</a> refers to the systematic identification and indexing of data assets across databases, data lakes, applications, and filesystems. Metadata management supports this process by automatically scanning technical environments and collecting descriptive metadata such as schemas, tables, fields, and usage signals. These assets are then exposed through a centralized catalog with search and filtering capabilities. As a result, users can locate relevant datasets without relying on institutional knowledge or manual documentation.
 
 By making data assets visible and searchable, metadata management reduces blind spots and limits redundant data creation. It also provides early context such as ownership, update frequency, and basic lineage, allowing users to evaluate whether a dataset is relevant before accessing it. This creates a consistent entry point for exploring enterprise data.
 
@@ -85,7 +85,7 @@ By making data assets visible and searchable, metadata management reduces blind 
 
 ### Data Lineage
 
-<a href="/learning-center/data-lineage" className="md-link">Data lineage</a> tracks the flow of data from source to destination, capturing how it moves, transforms, and is consumed across systems. Metadata management tools collect and visualize lineage metadata by analyzing data pipelines, ETL jobs, query logs, and system configurations. This helps document each step a dataset takes, including transformations, joins, and aggregations, along with the tools and users involved.
+<a href="https://www.getcollate.io/learning-center/data-lineage" className="md-link" target="_blank" rel="noopener noreferrer">Data lineage</a> tracks the flow of data from source to destination, capturing how it moves, transforms, and is consumed across systems. Metadata management tools collect and visualize lineage metadata by analyzing data pipelines, ETL jobs, query logs, and system configurations. This helps document each step a dataset takes, including transformations, joins, and aggregations, along with the tools and users involved.
 
 Lineage metadata supports impact analysis by revealing dependencies between datasets and systems. For example, when a source table changes, downstream effects on reports and models can be identified in advance. It also helps troubleshoot issues by tracing errors back to their origin. Combined with audit trails and access metadata, lineage provides end-to-end visibility into how data is used and changed over time.
 
@@ -98,7 +98,7 @@ Lineage metadata supports impact analysis by revealing dependencies between data
 
 ### Data Governance and Compliance
 
-<a href="/learning-center/data-governance" className="md-link">Data governance</a> relies on metadata to define, apply, and monitor policies related to data usage, access, and lifecycle management. Metadata management systems capture classifications, sensitivity labels, ownership, and lineage, which are required to enforce governance rules consistently across platforms. These controls support compliance with regulatory frameworks by documenting how data is handled and protected.
+<a href="https://www.getcollate.io/learning-center/data-governance" className="md-link" target="_blank" rel="noopener noreferrer">Data governance</a> relies on metadata to define, apply, and monitor policies related to data usage, access, and lifecycle management. Metadata management systems capture classifications, sensitivity labels, ownership, and lineage, which are required to enforce governance rules consistently across platforms. These controls support compliance with regulatory frameworks by documenting how data is handled and protected.
 
 When governance metadata is centrally managed, organizations can automate policy enforcement and generate audit evidence without manual intervention. Lineage and classification metadata make it possible to identify where regulated data resides, how it flows, and who can access it, reducing operational and regulatory risk.
 
@@ -111,7 +111,7 @@ When governance metadata is centrally managed, organizations can automate policy
 
 ### Data Quality and Observability
 
-<a href="/learning-center/data-quality" className="md-link">Data quality</a> management uses metadata to record and monitor characteristics such as completeness, accuracy, freshness, and consistency. Metadata management platforms store quality rules, validation results, and historical issue tracking alongside datasets. This allows users to assess the condition of data before using it in analytics or operational processes.
+<a href="https://www.getcollate.io/learning-center/data-quality" className="md-link" target="_blank" rel="noopener noreferrer">Data quality</a> management uses metadata to record and monitor characteristics such as completeness, accuracy, freshness, and consistency. Metadata management platforms store quality rules, validation results, and historical issue tracking alongside datasets. This allows users to assess the condition of data before using it in analytics or operational processes.
 
 Exposing quality-related metadata increases transparency and enables informed decision-making. Users can determine whether a dataset is suitable for a specific purpose and understand known limitations. Over time, this feedback loop supports systematic improvement of data reliability across the organization.
 
@@ -197,7 +197,7 @@ Metadata management tools are crucial to resolving the above challenges and help
 
 ### Standalone Data Catalogs
 
-Standalone <a href="/learning-center/data-catalog" className="md-link">data catalogs</a> are dedicated solutions for indexing, documenting, and searching metadata across an enterprise’s data assets. They provide centralized metadata repositories, search interfaces, lineage visualization, and collaborative annotation features, enabling users to discover and understand available datasets. These catalogs typically integrate with a range of on-premises and cloud sources through automated scanners or connectors.
+Standalone <a href="https://www.getcollate.io/learning-center/data-catalog" className="md-link" target="_blank" rel="noopener noreferrer">data catalogs</a> are dedicated solutions for indexing, documenting, and searching metadata across an enterprise’s data assets. They provide centralized metadata repositories, search interfaces, lineage visualization, and collaborative annotation features, enabling users to discover and understand available datasets. These catalogs typically integrate with a range of on-premises and cloud sources through automated scanners or connectors.
 
 Data catalogs empower self-service analytics by centralizing metadata and reducing reliance on IT teams for data discovery and access. Advanced catalogs support business glossary management, usage tracking, and quality indicators, making them valuable for governance and compliance as well. Organizations select standalone catalogs when they require broad metadata coverage without the complexity of full governance suites.
 
@@ -221,7 +221,7 @@ Cloud-native catalogs offer built-in security, compliance monitoring, and cost m
 
 ### Open Source Metadata Tools
 
-<a href="/blog/announcing-free-managed-openmetadata-unify-data-discovery-observability-and-governance" className="md-link">Open source metadata</a> tools provide flexible, community-driven alternatives to commercial metadata solutions. Projects like Apache Atlas, Amundsen, and DataHub offer features such as data cataloging, lineage, glossary, and API integrations, often extensible through plugins or customizable components. These tools allow organizations to tailor metadata management to unique requirements, avoiding vendor lock-in and promoting transparency.
+<a href="https://www.getcollate.io/blog/announcing-free-managed-openmetadata-unify-data-discovery-observability-and-governance" className="md-link" target="_blank" rel="noopener noreferrer">Open source metadata</a> tools provide flexible, community-driven alternatives to commercial metadata solutions. Projects like Apache Atlas, Amundsen, and DataHub offer features such as data cataloging, lineage, glossary, and API integrations, often extensible through plugins or customizable components. These tools allow organizations to tailor metadata management to unique requirements, avoiding vendor lock-in and promoting transparency.
 
 While open source tools can offer significant cost savings and adaptability, they may demand substantial technical investment for setup, customization, and ongoing support. Community momentum and broad adoption are vital for long-term viability, and organizations often combine open source solutions with commercial or custom tools to achieve metadata governance.
 
@@ -231,7 +231,7 @@ AI-driven automation is reshaping metadata management by streamlining the collec
 
 AI also enables intelligent metadata recommendations and predictive governance. For example, systems can suggest classifications, flag anomalies, or identify undocumented assets based on historical usage or context. AI-powered lineage tracing can infer missing segments of data flow, improving visibility even when traditional tracking is incomplete. These capabilities make metadata management more proactive and adaptive, allowing organizations to keep pace with rapid changes in data ecosystems and regulatory landscapes.
 
-***Learn more in our detailed guide to <a href="/learning-center/metadata-in-ai-systems" className="md-link">AI metadata</a>***
+***Learn more in our detailed guide to <a href="https://www.getcollate.io/learning-center/metadata-in-ai-systems" className="md-link" target="_blank" rel="noopener noreferrer">AI metadata</a>***
 
 ## Capabilities to Look for in Modern Metadata Management Solutions 
 
@@ -275,7 +275,7 @@ Automation reduces manual entry errors and enables real-time or near-real-time m
 
 ### 3. Prioritize Data Lineage Visibility for Critical Assets
 
-Prioritizing <a href="/learning-center/data-lineage" className="md-link">data lineage</a> for critical data assets enables organizations to trace the entire lifecycle of sensitive, high-value, or regulated information. This includes documenting all sources, transformations, and downstream uses, which is essential for root cause analysis, risk assessment, and compliance audits. Automated lineage tools streamline this process, reducing manual workload and human error.
+Prioritizing <a href="https://www.getcollate.io/learning-center/data-lineage" className="md-link" target="_blank" rel="noopener noreferrer">data lineage</a> for critical data assets enables organizations to trace the entire lifecycle of sensitive, high-value, or regulated information. This includes documenting all sources, transformations, and downstream uses, which is essential for root cause analysis, risk assessment, and compliance audits. Automated lineage tools streamline this process, reducing manual workload and human error.
 
 Lineage visibility also informs impact analysis, helping teams evaluate the downstream consequences of changes and respond proactively to data quality incidents. By focusing first on critical systems, such as those supporting financial reporting, regulatory submissions, or executive dashboards, organizations maximize value and demonstrate tangible risk management improvements.
 

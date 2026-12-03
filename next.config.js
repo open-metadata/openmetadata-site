@@ -1,9 +1,18 @@
 /** @type {import('next').NextConfig} */
 const nextConfig = {
   reactStrictMode: true,
+  // next/image serves resized WebP copies sized to each image's `sizes`/width, instead of the
+  // original file. On Netlify these are generated and cached by Netlify Image CDN.
   images: {
+    formats: ["image/webp"],
+    minimumCacheTTL: 31536000,
     dangerouslyAllowSVG: true,
-    unoptimized: true,
+    // Recommended with dangerouslyAllowSVG: stops scripts inside an SVG from running.
+    contentSecurityPolicy: "default-src 'self'; script-src 'none'; sandbox;",
+    remotePatterns: [
+      // Blog cover images and author photos from Hashnode.
+      { protocol: "https", hostname: "cdn.hashnode.com" },
+    ],
   },
   async redirects() {
     return [
@@ -13,6 +22,9 @@ const nextConfig = {
           "https://github.com/open-metadata/OpenMetadata/security/advisories",
         permanent: true,
       },
+      // Pages of the old static site (were in its sitemap).
+      { source: "/index.html", destination: "/", permanent: true },
+      { source: "/community.html", destination: "/community", permanent: true },
     ];
   },
   async rewrites() {
