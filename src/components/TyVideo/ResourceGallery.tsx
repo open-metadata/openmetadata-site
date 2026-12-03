@@ -26,6 +26,7 @@ const ResourceGallery = ({
                     src={item.image}
                     alt={item.header}
                     fill
+                    sizes="(min-width: 768px) 20vw, 40vw"
                     className="p-3 object-contain"
                   />
                 </div>

@@ -10,6 +10,7 @@ import ParamLink from '@/components/ParamLink'
 import DetailsPageRightPanel from '@/components/learning-center/DetailsPageRightPanel'
 import { mdxComponents } from '@/components/MDXComponents'
 import { cleanMarkdownContent } from '@/utils/markdownUtils'
+import remarkArticleImages from '@/utils/remarkArticleImages'
 
 const CONTENT_DIR = path.join(process.cwd(), 'content', 'learning-center')
 
@@ -56,7 +57,7 @@ export const getStaticProps: GetStaticProps = async ({ params }) => {
     const cleaned = cleanMarkdownContent(content)
 
     const mdxSource = await serialize(cleaned, {
-        mdxOptions: { remarkPlugins: [], rehypePlugins: [] },
+        mdxOptions: { remarkPlugins: [remarkArticleImages], rehypePlugins: [] },
     })
 
     const title =
@@ -173,6 +174,16 @@ const LearningCenterArticle = ({ article, mdxSource, isRightPanelVisible, link }
                                         ),
                                         strong: ({ children }) => (
                                             <strong className="lc-strong">{children}</strong>
+                                        ),
+                                        // Raw <img> tags in the article (see remarkArticleImages),
+                                        // kept at the width and height the content gives them.
+                                        ArticleImage: ({ src, alt, width, height }: { src: string; alt?: string; width: string; height: string }) => (
+                                            <Image
+                                                src={src}
+                                                alt={alt || ''}
+                                                width={Number(width)}
+                                                height={Number(height)}
+                                            />
                                         ),
                                         img: ({ src, alt }) => src ? (
                                             <Image

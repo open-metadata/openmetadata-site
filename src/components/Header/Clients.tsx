@@ -14,6 +14,7 @@ const Clients = () => {
               src={client.logo}
               alt={client.name}
               fill
+              sizes="160px"
               className="object-contain"
               loading="eager"
             />
