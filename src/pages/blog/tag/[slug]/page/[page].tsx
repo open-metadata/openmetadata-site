@@ -13,6 +13,7 @@ import {
   SeriesNode,
   getBlogFilters,
   getTagPostsPage,
+  parsePageParam,
   rethrowUnlessBuilding,
   tagSlugToLabel,
 } from "@/lib/hashnode";
@@ -36,7 +37,7 @@ export const getStaticPaths: GetStaticPaths = async () => ({
 
 export const getStaticProps: GetStaticProps<Props> = async ({ params }) => {
   const slug = String(params?.slug || "");
-  const pageNumber = parseInt(String(params?.page), 10);
+  const pageNumber = parsePageParam(params?.page);
   if (Number.isNaN(pageNumber) || pageNumber < 2 || !/^[\w-]+$/.test(slug)) {
     return { notFound: true, revalidate: 3600 };
   }

@@ -14,6 +14,7 @@ import {
   getFeaturedBlogPosts,
   getSeriesBySlug,
   getSeriesPostsPage,
+  parsePageParam,
   rethrowUnlessBuilding,
 } from "@/lib/hashnode";
 
@@ -36,7 +37,7 @@ export const getStaticPaths: GetStaticPaths = async () => ({
 
 export const getStaticProps: GetStaticProps<Props> = async ({ params }) => {
   const seriesSlug = String(params?.series || "");
-  const pageNumber = parseInt(String(params?.page), 10);
+  const pageNumber = parsePageParam(params?.page);
   if (Number.isNaN(pageNumber) || pageNumber < 2 || !/^[\w-]+$/.test(seriesSlug)) {
     return { notFound: true };
   }

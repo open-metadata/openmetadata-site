@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { useRouter } from "next/router";
 import { useEffect, useState } from "react";
+import { mergeParams } from "@/utils/queryParams";
 
 interface ParamLinkProps {
   name?: string;
@@ -10,19 +11,8 @@ interface ParamLinkProps {
   children?: React.ReactNode;
 }
 
-// Carries the current page's query params (UTM tags etc.) onto the link. Params
-// already in `href` win, so an href with its own query never gets a second "?".
-const mergeParams = (href: string, currentSearch: string) => {
-  if (!currentSearch) return href;
-  const hashAt = href.indexOf("#");
-  const hash = hashAt === -1 ? "" : href.slice(hashAt);
-  const [path, query = ""] = (hashAt === -1 ? href : href.slice(0, hashAt)).split("?");
-  const params = new URLSearchParams(currentSearch);
-  new URLSearchParams(query).forEach((value, key) => params.set(key, value));
-  const merged = params.toString();
-  return `${path}${merged ? `?${merged}` : ""}${hash}`;
-};
-
+// Carries the current page's query params (UTM tags etc., not the blog search
+// term) onto the link; see mergeParams.
 const ParamLink = ({ name, href, target = "_self", className, children }: ParamLinkProps) => {
   const { asPath } = useRouter();
   const [searchParams, setSearchParams] = useState("");

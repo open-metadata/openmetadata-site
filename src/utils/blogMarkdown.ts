@@ -16,18 +16,27 @@ export const generateSlug = (text: string): string =>
     .replace(/(^-+)|(-+$)/g, "")
     .trim();
 
-// Fenced code blocks (``` or ~~~, possibly unclosed) and inline code spans.
-const CODE =
-  /^ {0,3}(`{3,}|~{3,})[^\n]*\n[\s\S]*?(?:^ {0,3}\1[`~]*[ \t]*$|(?![\s\S]))|(`+)(?!`)[\s\S]*?[^`]\2(?!`)/gm;
+// Where the code is (fenced, indented and inline), as the markdown parser itself
+// sees it, so the text rewrites below never touch a code sample.
+const codeRanges = (markdown: string): [number, number][] => {
+  const ranges: [number, number][] = [];
+  visit(remark().use(remarkGfm).parse(markdown), (node: any) => {
+    if (node.type !== "code" && node.type !== "inlineCode") return;
+    const { start, end } = node.position ?? {};
+    if (start?.offset != null && end?.offset != null) ranges.push([start.offset, end.offset]);
+    return SKIP;
+  });
+  return ranges.sort((a, b) => a[0] - b[0]);
+};
 
 // Applies `fn` to the prose only, so code samples (e.g. ones documenting Hashnode's
 // own syntax) render exactly as written.
 const outsideCode = (markdown: string, fn: (prose: string) => string) => {
   let out = "";
   let last = 0;
-  Array.from(markdown.matchAll(CODE)).forEach((match) => {
-    out += fn(markdown.slice(last, match.index)) + match[0];
-    last = match.index! + match[0].length;
+  codeRanges(markdown).forEach(([start, end]) => {
+    out += fn(markdown.slice(last, start)) + markdown.slice(start, end);
+    last = end;
   });
   return out + fn(markdown.slice(last));
 };

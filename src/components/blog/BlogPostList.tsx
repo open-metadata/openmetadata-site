@@ -9,6 +9,8 @@ interface SearchProps {
   isActive: boolean;
   query: string;
   isSearching: boolean;
+  error?: boolean;
+  retry?: () => void;
   results: HashnodePostNode[];
 }
 
@@ -18,7 +20,7 @@ interface PaginationProps {
   gridMinHeight: number | null;
   currentPage: number;
   totalPages: number;
-  handlePageChange: (page: number) => void;
+  handlePageChange: (page: number, searchQuery?: string) => void;
 }
 
 const BlogPostList = ({
@@ -59,7 +61,8 @@ const BlogPostList = ({
         <Pagination
           currentPage={currentPage}
           totalPages={totalPages}
-          onPageChange={handlePageChange}
+          // Keeps a short (not yet active) search term in the box across pages.
+          onPageChange={(page) => handlePageChange(page, search.query)}
         />
       )}
     </>

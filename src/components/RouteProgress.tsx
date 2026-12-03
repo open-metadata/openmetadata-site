@@ -27,6 +27,9 @@ const RouteProgress = () => {
     const stop = (_url: string, opts?: { shallow?: boolean }) => {
       if (opts?.shallow) return;
       clearTimeout(showTimer.current);
+      // Two stops in a row would otherwise orphan the first timer, which could
+      // then hide the bar partway through the next navigation.
+      clearTimeout(hideTimer.current);
       setPhase((p) => (p === "loading" ? "done" : "idle"));
       hideTimer.current = setTimeout(() => setPhase("idle"), 300);
     };

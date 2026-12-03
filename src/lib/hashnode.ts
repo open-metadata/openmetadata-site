@@ -290,6 +290,12 @@ export const getBlogTags = async (): Promise<BlogTag[]> => {
   return tags;
 };
 
+// Page number from a /page/[page] route: digits only, no leading zero. parseInt
+// alone accepts "2abc" or "02", which would be cached as duplicates of page 2.
+// NaN for anything else (callers return a 404).
+export const parsePageParam = (value: unknown): number =>
+  typeof value === "string" && /^[1-9]\d*$/.test(value) ? Number(value) : NaN;
+
 type PostsConnection = {
   totalDocuments?: number;
   pageInfo?: { hasNextPage?: boolean; endCursor?: string | null };
@@ -297,23 +303,26 @@ type PostsConnection = {
 };
 
 // One page of a tag's or series' posts, for server rendering page N. Earlier pages
-// are skipped up to 50 posts per request (tags and series rarely need more than one).
+// are skipped up to `maxPageSize` posts per request.
 const getConnectionPage = async (
   fetchConnection: (first: number, after: string | null) => Promise<PostsConnection>,
-  page: number
+  page: number,
+  maxPageSize = HASHNODE_MAX_PAGE_SIZE
 ) => {
   let after: string | null = null;
   let skip = (page - 1) * POST_COUNT_PER_PAGE;
 
-  while (skip + POST_COUNT_PER_PAGE > HASHNODE_MAX_PAGE_SIZE) {
-    const first = Math.min(skip, HASHNODE_MAX_PAGE_SIZE);
+  // `skip > 0` guarantees progress (first >= 1) even if a page were larger than
+  // maxPageSize; the final request is clamped for the same case.
+  while (skip > 0 && skip + POST_COUNT_PER_PAGE > maxPageSize) {
+    const first = Math.min(skip, maxPageSize);
     const conn = await fetchConnection(first, after);
     if (!conn.pageInfo?.hasNextPage) return { posts: [], total: conn.totalDocuments ?? 0 };
     after = conn.pageInfo.endCursor ?? null;
     skip -= first;
   }
 
-  const conn = await fetchConnection(skip + POST_COUNT_PER_PAGE, after);
+  const conn = await fetchConnection(Math.min(skip + POST_COUNT_PER_PAGE, maxPageSize), after);
   return {
     posts: (conn.edges || []).slice(skip).map((edge) => edge.node),
     total: conn.totalDocuments ?? 0,
@@ -330,13 +339,16 @@ export const getTagPostsPage = (tagSlug: string, page: number) =>
   );
 
 // Empty when the series doesn't exist (callers check that with getSeriesBySlug).
+// Batches of 20, as for seriesList: a precaution, since the publication has no series
+// yet to confirm the limit against (posts and search were checked and accept 50).
 export const getSeriesPostsPage = (seriesSlug: string, page: number) =>
   getConnectionPage(
     async (first, after) =>
       publicationOf(
         await getSeriesPosts(HASHNODE_SERIES_POSTS_QUERY(), { seriesSlug, first, after })
       ).series?.posts ?? {},
-    page
+    page,
+    SERIES_PAGE_SIZE
   );
 
 // Hashnode caps seriesList at 20 per request; page through so none are dropped.

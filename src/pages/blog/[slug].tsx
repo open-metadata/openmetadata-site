@@ -15,7 +15,13 @@ import {
   HASHNODE_MAX_PAGE_SIZE,
   HASHNODE_POST_QUERY,
 } from "@/constants/blog.constants";
-import { BlogPostDetails, getPostBySlug, getPosts, rethrowUnlessBuilding } from "@/lib/hashnode";
+import {
+  BlogPostDetails,
+  getPostBySlug,
+  getPosts,
+  postsConnection,
+  rethrowUnlessBuilding,
+} from "@/lib/hashnode";
 import { TocItem, renderBlogPost } from "@/utils/blogMarkdown";
 
 interface Props {
@@ -27,8 +33,8 @@ interface Props {
 }
 
 export const getStaticPaths: GetStaticPaths = async () => {
+  const slugs: string[] = [];
   try {
-    const slugs: string[] = [];
     let after: string | null = null;
     let hasNextPage = true;
 
@@ -37,8 +43,9 @@ export const getStaticPaths: GetStaticPaths = async () => {
         first: HASHNODE_MAX_PAGE_SIZE,
         after,
       });
-      const posts = response?.data?.publication?.posts;
-      const edges = posts?.edges || [];
+      // Throws on GraphQL errors, so a failed page isn't mistaken for the end of the list.
+      const posts = postsConnection(response);
+      const edges = posts.edges || [];
       slugs.push(...edges.map((edge: { node: { slug: string } }) => edge.node.slug).filter(Boolean));
       hasNextPage = posts?.pageInfo?.hasNextPage || false;
       after = posts?.pageInfo?.endCursor || null;
@@ -49,8 +56,9 @@ export const getStaticPaths: GetStaticPaths = async () => {
       fallback: "blocking",
     };
   } catch (error) {
+    // Keep the slugs gathered before the failure; the rest render on first visit.
     console.error("Error fetching blog paths from Hashnode:", error);
-    return { paths: [], fallback: "blocking" };
+    return { paths: slugs.map((slug) => ({ params: { slug } })), fallback: "blocking" };
   }
 };
 

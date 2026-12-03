@@ -5,6 +5,7 @@ import ParamLink from "@/components/ParamLink";
 import TopicDropdown from "@/components/blog/TopicDropdown";
 import { POPULAR_TAG_COUNT } from "@/constants/blog.constants";
 import { BlogTag, SeriesNode } from "@/lib/hashnode";
+import { withCurrentParams } from "@/utils/queryParams";
 
 interface SearchState {
   searchTerm: string;
@@ -28,6 +29,8 @@ const BlogFilters = ({ series, tags, selectedSeries, selectedTag, search }: Prop
 
   const withSearch = (path: string) =>
     search.query ? `${path}?q=${encodeURIComponent(search.query)}` : path;
+  // router.push targets keep UTM etc. like ParamLink does.
+  const go = (href: string) => router.push(withCurrentParams(href));
 
   const popularTags = tags.slice(0, POPULAR_TAG_COUNT);
   const activeTag = tags.find((tag) => tag.slug === selectedTag);
@@ -39,7 +42,7 @@ const BlogFilters = ({ series, tags, selectedSeries, selectedTag, search }: Prop
 
   const clearFilters = () => {
     search.setSearchTerm("");
-    if (selectedSeries || selectedTag) router.push("/blog");
+    if (selectedSeries || selectedTag) go("/blog");
   };
 
   return (
@@ -69,7 +72,7 @@ const BlogFilters = ({ series, tags, selectedSeries, selectedTag, search }: Prop
               series={series}
               selectedSeries={selectedSeries}
               onSelect={(item) =>
-                router.push(withSearch(item ? `/blog/series/${item.slug}` : "/blog"))
+                go(withSearch(item ? `/blog/series/${item.slug}` : "/blog"))
               }
             />
           </div>

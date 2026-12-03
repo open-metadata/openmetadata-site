@@ -13,6 +13,7 @@ import {
   getBlogFilters,
   getFeaturedBlogPosts,
   getPostsPage,
+  parsePageParam,
   rethrowUnlessBuilding,
 } from "@/lib/hashnode";
 
@@ -33,7 +34,7 @@ export const getStaticPaths: GetStaticPaths = async () => ({
 });
 
 export const getStaticProps: GetStaticProps<Props> = async (context) => {
-  const pageNumber = parseInt(String(context.params?.page), 10);
+  const pageNumber = parsePageParam(context.params?.page);
   if (Number.isNaN(pageNumber) || pageNumber < 2) {
     return { notFound: true };
   }

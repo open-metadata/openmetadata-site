@@ -6,6 +6,7 @@ import {
   POST_COUNT_PER_PAGE,
 } from "@/constants/blog.constants";
 import { HashnodePostNode } from "@/lib/hashnode";
+import { withCurrentParams } from "@/utils/queryParams";
 
 // Module-level because a page change can swap the page component (/blog ->
 // /blog/page/2), so a ref would reset mid-navigation.
@@ -43,11 +44,16 @@ export const usePagination = (
     return "/blog";
   };
 
-  const handlePageChange = (newPage: number) => {
+  // `searchQuery`: what's in the search box. Pagination only shows while it's below
+  // the search minimum, but it's kept in the URL so the box isn't cleared.
+  const handlePageChange = (newPage: number, searchQuery = "") => {
     // Already there (or already on the way): nothing would clear the loader.
     if (newPage === (requestedPage ?? currentPage)) return;
 
-    const href = newPage === 1 ? basePath() : `${basePath()}/page/${newPage}`;
+    const path = newPage === 1 ? basePath() : `${basePath()}/page/${newPage}`;
+    const href = withCurrentParams(
+      searchQuery ? `${path}?q=${encodeURIComponent(searchQuery)}` : path
+    );
 
     // Only the latest click may finish, cancel or re-align: a newer push supersedes
     // this one (resolving it with false) and must keep its loader/requested page.

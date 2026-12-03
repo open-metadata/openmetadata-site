@@ -8,10 +8,12 @@ import { HashnodePostNode } from "@/lib/hashnode";
 interface Props {
   query: string;
   isSearching: boolean;
+  error?: boolean;
+  retry?: () => void;
   results: HashnodePostNode[];
 }
 
-const BlogSearchResults = ({ query, isSearching, results }: Props) => {
+const BlogSearchResults = ({ query, isSearching, error, retry, results }: Props) => {
   const [currentPage, setCurrentPage] = useState(1);
   const topRef = useRef<HTMLDivElement>(null);
 
@@ -24,6 +26,19 @@ const BlogSearchResults = ({ query, isSearching, results }: Props) => {
       <div className="mt-10 text-center text-gray-500">
         <Loader />
       </div>
+    );
+  }
+
+  if (error) {
+    return (
+      <p className="text-gray-600" role="alert">
+        Search is unavailable right now.{" "}
+        {retry && (
+          <button type="button" onClick={retry} className="text-[#7147E8] underline">
+            Try again
+          </button>
+        )}
+      </p>
     );
   }
 
