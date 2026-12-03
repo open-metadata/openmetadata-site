@@ -146,7 +146,6 @@ query PostDetails_${Date.now()}($slug: String!) {
       brief
       author {
         name
-        username
         profilePicture
       }
       publishedAt

@@ -388,9 +388,6 @@ export const getBlogFilters = async () => {
   return { initialSeries, blogTags };
 };
 
-// Hashnode accounts that publish posts on the team's behalf (usernames), not writers.
-const PUBLISHING_ACCOUNTS = new Set(["ercule-team"]);
-
 // null only when Hashnode says the post doesn't exist; errors throw.
 export const getPostBySlug = async (slug: string): Promise<BlogPostDetails | null> => {
   // The slug comes from the URL, so it goes in as a variable, never into the query text.
@@ -406,11 +403,9 @@ export const getPostBySlug = async (slug: string): Promise<BlogPostDetails | nul
     coverImage: post.coverImage?.url ?? null,
     brief: post.brief ?? null,
     markdown: post.content?.markdown ?? "",
-    // The publishing account isn't a person: credit those posts to OpenMetadata (author null).
-    author:
-      post.author && !PUBLISHING_ACCOUNTS.has(post.author.username)
-        ? { name: post.author.name, profilePicture: post.author.profilePicture ?? null }
-        : null,
+    author: post.author
+      ? { name: post.author.name, profilePicture: post.author.profilePicture ?? null }
+      : null,
     tags: post.tags || [],
     seo: post.seo ? { title: post.seo.title ?? null, description: post.seo.description ?? null } : null,
     series: post.series ? { name: post.series.name, slug: post.series.slug } : null,
