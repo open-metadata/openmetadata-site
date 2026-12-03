@@ -51,7 +51,7 @@ const FooterDev = () => {
             <li className="mb-2">
               <ParamLink
                 name="Schema"
-                href="https://open-metadata.org/schema/"
+                href="https://github.com/open-metadata/OpenMetadata/tree/main/openmetadata-spec/src/main/resources/json/schema"
                 target="_blank"
                 className="hover:text-gray-500"
               />

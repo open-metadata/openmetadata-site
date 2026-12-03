@@ -45,7 +45,24 @@ export default async function handler(
   }
 
   try {
-    const response = await fetch(fetchUrl.href);
+    // Don't follow redirects: a redirected page's markdown belongs at its new URL, and a
+    // redirect off the site (e.g. /cve-list to GitHub) must not serve that page as ours.
+    const response = await fetch(fetchUrl.href, { redirect: "manual" });
+
+    if (response.status >= 300 && response.status < 400) {
+      const location = response.headers.get("location");
+      const target = location ? new URL(location, fetchUrl) : null;
+      if (target && target.origin === fetchUrl.origin) {
+        const targetPath = target.pathname.replace(/\/$/, "");
+        res.redirect(301, `${targetPath || "/index"}.md`);
+        return;
+      }
+      res
+        .status(404)
+        .setHeader("Content-Type", "text/plain; charset=utf-8")
+        .send("Page not found");
+      return;
+    }
 
     if (!response.ok) {
       res
@@ -66,6 +83,11 @@ export default async function handler(
     }
 
     const $ = cheerio.load(html);
+
+    // The markdown is a copy of the HTML page, so it points search engines at the same
+    // canonical URL and is kept out of the index whenever the page is.
+    const canonical = $('link[rel="canonical"]').attr("href");
+    const noindex = /noindex/i.test($('meta[name="robots"]').attr("content") ?? "");
 
     $(
       [
@@ -135,8 +157,9 @@ export default async function handler(
     res
       .status(200)
       .setHeader("Content-Type", "text/markdown; charset=utf-8")
-      .setHeader("X-Robots-Tag", "index, follow")
-      .send(markdown);
+      .setHeader("X-Robots-Tag", noindex ? "noindex" : "index, follow");
+    if (canonical) res.setHeader("Link", `<${canonical}>; rel="canonical"`);
+    res.send(markdown);
   } catch (error) {
     console.error("Markdown generation error:", error);
     res

@@ -4,6 +4,7 @@ import { remark } from "remark";
 import remarkGfm from "remark-gfm";
 import remarkHtml from "remark-html";
 import { SKIP, visit } from "unist-util-visit";
+import { MEDIUM_HOST, mediumPathToBlogPath } from "@/constants/mediumBlog";
 
 // Ported from the Collate site's utils/markdown.js + renderMarkdownToHtml.js.
 
@@ -135,6 +136,19 @@ const setProps = (node: any, props: Record<string, unknown>) => {
 
 const addClass = (node: any, cls: string) => setProps(node, { className: cls.split(" ") });
 
+// Posts imported from Medium link to each other at blog.open-metadata.org (still the
+// Medium site, with Medium's tracking query); point those links at the posts here.
+const localBlogUrl = (url: string): string => {
+  try {
+    const parsed = new URL(url);
+    return parsed.hostname === MEDIUM_HOST
+      ? mediumPathToBlogPath(parsed.pathname) + parsed.hash
+      : url;
+  } catch {
+    return url;
+  }
+};
+
 // GFM task lists already carry their own classes; leave those alone.
 const isTaskItem = (node: any) => typeof node.checked === "boolean";
 
@@ -202,6 +216,7 @@ const applyStyles = (toc: TocItem[]) => () => (tree: any) => {
         addClass(node, STYLES.p);
         break;
       case "link":
+        node.url = localBlogUrl(node.url);
         addClass(node, STYLES.a);
         break;
       case "list":
