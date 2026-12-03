@@ -2,11 +2,10 @@ import type { NextApiRequest, NextApiResponse } from "next";
 import * as cheerio from "cheerio";
 import TurndownService from "turndown";
 
-const SITE_ORIGIN =
-  process.env.SITE_URL?.replace(/\/$/, "") || "https://open-metadata.org";
-
-// Only allow path segments that contain safe URL characters (no traversal, no protocol)
+// Only allow path segments that contain safe URL characters (no protocol), and no
+// "." or ".." segments.
 const SAFE_SEGMENT = /^[a-zA-Z0-9._~%-]+$/;
+const DOT_SEGMENT = /^\.+$/;
 
 export default async function handler(
   req: NextApiRequest,
@@ -18,7 +17,7 @@ export default async function handler(
     s.endsWith(".md") ? s.slice(0, -3) : s
   );
 
-  if (cleanSlug.some((s) => !SAFE_SEGMENT.test(s))) {
+  if (cleanSlug.some((s) => !SAFE_SEGMENT.test(s) || DOT_SEGMENT.test(s))) {
     res
       .status(400)
       .setHeader("Content-Type", "text/plain; charset=utf-8")
@@ -29,20 +28,10 @@ export default async function handler(
   const isIndex =
     cleanSlug.length === 1 && cleanSlug[0] === "index";
 
-  const path =
-    cleanSlug.length === 0 || isIndex
-      ? "/"
-      : `/${cleanSlug.join("/")}`;
+  const pagePath = cleanSlug.length === 0 || isIndex ? "" : cleanSlug.join("/");
 
-  const fetchUrl = new URL(path, SITE_ORIGIN);
-  // Guard against any edge case where the constructed URL drifts off SITE_ORIGIN.
-  if (fetchUrl.origin !== new URL(SITE_ORIGIN).origin) {
-    res
-      .status(400)
-      .setHeader("Content-Type", "text/plain; charset=utf-8")
-      .send("Invalid path");
-    return;
-  }
+  // The host is fixed in the literal; the request only supplies the path after it.
+  const fetchUrl = new URL(`https://open-metadata.org/${pagePath}`);
 
   try {
     // Don't follow redirects: a redirected page's markdown belongs at its new URL, and a
