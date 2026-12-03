@@ -46,7 +46,7 @@ const BlogFilters = ({ series, tags, selectedSeries, selectedTag, search }: Prop
   };
 
   return (
-    <div className="border-b border-gray-200 pb-8 mb-10">
+    <div className="border-b border-gray-200 pb-8 mb-8">
       <div className="flex flex-col gap-4 md:flex-row md:items-end md:gap-8">
         <div className="flex-1">
           <label htmlFor="blog-search" className="text-gray-700 mb-2 block">
