@@ -4,9 +4,21 @@ module.exports = {
     './src/pages/**/*.{js,ts,jsx,tsx}',
     './src/components/**/*.{js,ts,jsx,tsx}',
     './src/app/**/*.{js,ts,jsx,tsx}',
+    // Blog post HTML is styled with class names generated in this file.
+    './src/utils/blogMarkdown.ts',
   ],
   theme: {
     extend: {
+      // RouteProgress bar: grows fast, then crawls toward 85% until navigation finishes.
+      keyframes: {
+        "route-progress": {
+          from: { width: "0" },
+          to: { width: "85%" },
+        },
+      },
+      animation: {
+        "route-progress": "route-progress 8s cubic-bezier(0.1, 0.7, 0.2, 1)",
+      },
       boxShadow: {
         "primary": '0px 4px 44px 0px rgba(0, 0, 0, 0.12)',
         "secondary": '0px 0px 28px 0px rgba(0, 0, 0, 0.08)',

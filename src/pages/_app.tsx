@@ -7,6 +7,7 @@ import Head from "next/head";
 import { useRouter } from "next/router";
 import CookieModal from "@/components/CookieModal";
 import Layout from "@/components/Layout/Layout";
+import RouteProgress from "@/components/RouteProgress";
 import metropolis from "@/fonts/metropolis";
 import { PAGE_METADATA, PageMetadata } from "@/constants/pageMetadata";
 import {
@@ -182,6 +183,7 @@ export default function App({ Component, pageProps }: AppProps) {
           --font-metropolis: ${metropolis.style.fontFamily};
         }
       `}</style>
+      <RouteProgress />
       <Layout>
         {!storedCookie && <CookieModal handleButtonClick={handleButtonClick} />}
         <Component {...pageProps} />
