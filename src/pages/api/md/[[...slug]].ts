@@ -28,9 +28,11 @@ export default async function handler(
   const isIndex =
     cleanSlug.length === 1 && cleanSlug[0] === "index";
 
-  const pagePath = cleanSlug.length === 0 || isIndex ? "" : cleanSlug.join("/");
+  // Each segment is encoded, so the request can only supply path segments after the
+  // fixed host, never a "/", "?", "#", "@" or anything else that changes the URL's shape.
+  const pagePath =
+    cleanSlug.length === 0 || isIndex ? "" : cleanSlug.map(encodeURIComponent).join("/");
 
-  // The host is fixed in the literal; the request only supplies the path after it.
   const fetchUrl = new URL(`https://open-metadata.org/${pagePath}`);
 
   try {
