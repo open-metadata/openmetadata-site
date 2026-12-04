@@ -206,6 +206,9 @@ DataHub is an open-source metadata platform that acts as a central system for ma
 <img src="/assets/learning-center/metadata-services/datahub-screenshot.png" alt="Datahub interface" width="800" height="449" />
 
 Source: [Datahub](https://datahub.com/)
+
+For a side-by-side look at how DataHub compares, see [OpenMetadata vs DataHub](/learning-center/openmetadata-vs-datahub).
+
 #### 4. Apache Atlas
 
 <img src="/assets/learning-center/metadata-services/apache-atlas-logo.png" alt="Apache Atlas logo" width="120" height="90" />

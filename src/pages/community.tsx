@@ -171,6 +171,15 @@ export default function Community() {
                     engineers that are using OpenMetadata redefine what it 
                     means to build and manage high quality data assets at scale!
                   </p>
+                  <p className="text-[18px] mt-3">
+                    Also watch the{" "}
+                    <ParamLink
+                      className="text-primary font-medium"
+                      href="/resources/webinar/carrefour-brasil-spotlight"
+                      name="Carrefour Brasil Community Spotlight"
+                    />
+                    , where their data team shares how they run governance and data quality with OpenMetadata.
+                  </p>
                 </div>
               </div>
             </div>

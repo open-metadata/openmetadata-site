@@ -1,6 +1,7 @@
 import CustomerChallenges from "@/components/CustomerCaseStudy/CustomerChallenges";
 import CustomerHeader from "@/components/CustomerCaseStudy/CustomerHeader";
 import CustomerTestimonial from "@/components/CustomerCaseStudy/CustomerTestimonial";
+import MoreCaseStudies from "@/components/CustomerCaseStudy/MoreCaseStudies";
 import FooterDev from "@/components/FooterDev/FooterDev";
 import {
     SOLOCAL_CUSTOMER_CHALLENGES,
@@ -21,6 +22,7 @@ const SolocalCaseStudyPage = () => {
           <CustomerTestimonial testimonial={SOLOCAL_CUSTOMER_TESTIMONIAL} />
           <CustomerChallenges data={SOLOCAL_CUSTOMER_CHALLENGES} />
         </div>
+        <MoreCaseStudies />
         <FooterDev />
       </div>
     </>

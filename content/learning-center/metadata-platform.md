@@ -180,6 +180,8 @@ DataHub is an open source metadata platform built around a scalable metadata gra
 
 <img src="/assets/learning-center/metadata-platform/datahub-screenshot.png" alt="DataHub interface" width="800" height="420" />
 
+For a side-by-side look at how DataHub compares, see [OpenMetadata vs DataHub](/learning-center/openmetadata-vs-datahub).
+
 #### 5. Atlan Data Catalog
 
 <img src="/assets/learning-center/metadata-platform/atlan-logo.png" alt="Atlan logo" width="152" height="80" />
