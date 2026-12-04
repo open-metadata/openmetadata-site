@@ -5,9 +5,9 @@ export const ABOUT_OPENMETADATA = [
         image: `${IMAGE_ROUTE}/release-2.1.webp`,
         header: 'Product News',
         description: 'Announcing OpenMetadata Release 2.1',
-        href: 'https://blog.open-metadata.org/announcing-openmetadata-2-1-your-business-definitions-in-the-context-graph-54c65a6c6749',
+        href: '/blog/announcing-openmetadata-2-1-your-business-definitions-in-the-context-graph',
         linkText: "Read",
-        isExternal: true
+        isExternal: false
     },
     {
         image: `/assets/carrefour-customer/carrefour-header.png`,
@@ -21,17 +21,17 @@ export const ABOUT_OPENMETADATA = [
         image: `${IMAGE_ROUTE}/vision-img.webp`,
         header: 'Vision',
         description: 'Announcing OpenMetadata',
-        href: 'https://blog.open-metadata.org/announcing-openmetadata-20399b816e60',
+        href: '/blog/announcing-openmetadata',
         linkText: "Read",
-        isExternal: true
+        isExternal: false
     },
     {
         image: `${IMAGE_ROUTE}/blog-img.webp`,
         header: 'Blog',
         description: 'Leveraging OpenMetadata’s Data Quality Framework',
-        href: 'https://blog.open-metadata.org/leveraging-the-power-of-openmetadata-data-quality-framework-385ba2d8eaf',
+        href: '/blog/leveraging-the-power-of-openmetadata-data-quality-framework',
         linkText: "Read",
-        isExternal: true
+        isExternal: false
     },
     {
         image: `${IMAGE_ROUTE}/videos-img.webp`,

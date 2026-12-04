@@ -51,8 +51,7 @@ export default function Community() {
                     <div className="flex flex-col sm:flex-row max-lg:mt-3">
                       <ParamLink
                         className="btn btn-lg btn-outline-primary btn-home-slack font-semibold"
-                        href="https://blog.open-metadata.org/introducing-the-model-context-protocol-mcp-in-openmetadata-e757385f4fb2"
-                        target="_blank"
+                        href="/blog/introducing-the-model-context-protocol-mcp-in-openmetadata"
                       >
                         Read the blog
                       </ParamLink>
