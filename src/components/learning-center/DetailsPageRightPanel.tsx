@@ -22,11 +22,12 @@ const DetailsPageRightPanel = ({ article, link }: Props) => {
         .split(' & ')
         .map((c) => c.trim())
 
-    const relatedArticles = LEARNING_CENTER_DATA.filter((item) => {
-        if (item.slug === article.slug) return false
-        const itemClusters = item.cluster.split(' & ').map((c) => c.trim())
-        return itemClusters.some((ic) => currentClusters.includes(ic))
-    })
+    const otherArticles = LEARNING_CENTER_DATA.filter((item) => item.slug !== article.slug)
+    const sameTopic = otherArticles.filter((item) =>
+        item.cluster.split(' & ').some((c) => currentClusters.includes(c.trim()))
+    )
+    // An article that is alone in its topic lists the other articles instead.
+    const relatedArticles = sameTopic.length > 0 ? sameTopic : otherArticles
 
     const siteUrl = 'https://open-metadata.org'
 
@@ -38,11 +39,15 @@ const DetailsPageRightPanel = ({ article, link }: Props) => {
                         Related Articles
                     </h2>
                     <div>
-                        {(showAllArticles ? relatedArticles : relatedArticles.slice(0, 3)).map(
+                        {/* All links stay in the HTML so search engines find every article;
+                            only the first three show until "See More". */}
+                        {relatedArticles.map(
                             (item, index) => (
                                 <div
                                     key={item.id}
-                                    className="py-4 border-b border-gray-300 flex justify-between gap-5 items-center"
+                                    className={`py-4 border-b border-gray-300 justify-between gap-5 items-center ${
+                                        !showAllArticles && index >= 3 ? 'hidden' : 'flex'
+                                    }`}
                                 >
                                     <ParamLink
                                         href={
