@@ -35,8 +35,11 @@ const tidy = (text: string) => text.replace(/\s+/g, ' ').trim()
 
 export const extractFaq = (markdown: string): FaqItem[] => {
     const tree = remark().use(remarkGfm).parse(markdown) as MdNode
-    // HTML comments (e.g. editor notes) aren't page content; skip them.
-    const blocks = (tree.children ?? []).filter((n) => n.type !== 'html')
+    // Comments aren't page content; skip them. Plain remark reads raw HTML as `html` nodes and
+    // an MDX comment ({/* ... */}) as a paragraph of its own.
+    const isMdxComment = (n: MdNode) =>
+        n.type === 'paragraph' && /^\{\/\*[\s\S]*\*\/\}$/.test(plainText(n).trim())
+    const blocks = (tree.children ?? []).filter((n) => n.type !== 'html' && !isMdxComment(n))
 
     const items: FaqItem[] = []
     blocks.forEach((node, i) => {
