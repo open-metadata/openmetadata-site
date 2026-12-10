@@ -133,7 +133,7 @@ const LearningCenterArticle = ({ article, mdxSource, isRightPanelVisible, link }
                                 : ''
                         }
                     >
-                        <div className="lg:col-span-5">
+                        <div className="lg:col-span-5 min-w-0">
                             {/* Breadcrumb */}
                             <div className="flex gap-4 text-gray-500 items-center text-sm mb-6">
                                 <ParamLink
