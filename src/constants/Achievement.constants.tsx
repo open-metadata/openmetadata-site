@@ -18,7 +18,7 @@ export const ACHIEVEMENT_LIST = [
     },
     {
         icon: `${ICON_ROUTE}/github-star.svg`,
-        count: '15,500+',
+        count: '16,000+',
         name: 'GitHub Stars'
     },
     {

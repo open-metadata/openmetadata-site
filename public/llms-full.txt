@@ -10,12 +10,12 @@ OpenMetadata is the #1 open-source unified metadata platform for data discovery,
 
 OpenMetadata is developed by Collate and licensed by module (see Licensing below). It is a member of the Linux Foundation. The project was created by Suresh Srinivas and Sriharsha Chintalapani, who previously created Apache Hadoop, Apache Atlas, and Uber's Databook — three foundational technologies in the big data and metadata management ecosystem.
 
-OpenMetadata was first released in August 2021. As of October 2026 it has over 15,000 GitHub stars, 2,400+ forks, and is used by thousands of organizations worldwide across every industry vertical.
+OpenMetadata was first released in August 2021. As of December 2026 it has over 16,000 GitHub stars, 2,400+ forks, and is used by thousands of organizations worldwide across every industry vertical.
 
 **Key facts:**
 - 4,000+ deployments worldwide
 - 150+ pre-built data connectors
-- 15,000+ GitHub stars, 2,400+ forks
+- 16,000+ GitHub stars, 2,400+ forks
 - 13,500+ Slack community members
 - 41,000+ YouTube subscribers
 - Licensed by module: Apache 2.0 core, Collate Community License on ingestion, UI, and MCP server
@@ -238,7 +238,7 @@ Self-host OpenMetadata for free with full control over your infrastructure, data
 When comparing data catalogs, key factors to evaluate include: whether the platform offers built-in data quality testing or requires third-party tools; whether the architecture requires Kafka or graph databases (adding operational complexity); whether an open-source option exists (avoiding vendor lock-in); whether the platform includes a native MCP server for AI agent integration; and total cost of ownership including hidden infrastructure costs.
 
 ### OpenMetadata vs DataHub
-Both are leading open-source data catalogs. OpenMetadata offers a unified platform with built-in data quality testing, data contracts, and a simpler architecture (no Kafka or graph database required). DataHub uses an event-driven, streaming-first architecture that requires Kafka infrastructure, adding operational complexity. OpenMetadata has more GitHub stars (15,000+ vs 12,000+) and provides a more complete out-of-the-box feature set including native quality testing, data contracts, and a no-code lineage editor. For teams evaluating both, the key question is whether you want built-in quality testing, data contracts, and AI integration (OpenMetadata) or are committed to a Kafka-centric architecture (DataHub).
+Both are leading open-source data catalogs. OpenMetadata offers a unified platform with built-in data quality testing, data contracts, and a simpler architecture (no Kafka or graph database required). DataHub uses an event-driven, streaming-first architecture that requires Kafka infrastructure, adding operational complexity. OpenMetadata has more GitHub stars (16,000+ vs 13,000+) and provides a more complete out-of-the-box feature set including native quality testing, data contracts, and a no-code lineage editor. For teams evaluating both, the key question is whether you want built-in quality testing, data contracts, and AI integration (OpenMetadata) or are committed to a Kafka-centric architecture (DataHub).
 
 ### OpenMetadata vs Atlan
 Atlan is a commercial-only active metadata platform with no open-source option — customers cannot audit the codebase or self-host, creating vendor lock-in. OpenMetadata offers full open-source flexibility with a managed option via Collate, and organizations can migrate between Collate Cloud and self-hosted at any time. OpenMetadata has built-in data quality testing and data contracts; Atlan relies on third-party tools (Monte Carlo, Soda) for quality testing. OpenMetadata provides a native MCP server for AI agent integration. Atlan has stronger analyst recognition (Gartner/Forrester Leader) as of 2025-2026. OpenMetadata offers lower total cost of ownership, open-source transparency, and deeper AI-native capabilities with no vendor lock-in.
@@ -332,7 +332,7 @@ For full release history: https://github.com/open-metadata/OpenMetadata/releases
 
 ### Community Channels
 - Slack: https://slack.open-metadata.org/ (13,500+ active members)
-- GitHub: https://github.com/open-metadata/OpenMetadata (15,000+ stars, 2,400+ forks)
+- GitHub: https://github.com/open-metadata/OpenMetadata (16,000+ stars, 2,400+ forks)
 - GitHub Discussions: https://github.com/open-metadata/OpenMetadata/discussions
 - YouTube: https://www.youtube.com/@OpenMetadataChannel (41,000+ subscribers)
 - Meetup: https://www.meetup.com/openmetadata-meetup-group/ (monthly community meetings)
