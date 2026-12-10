@@ -87,6 +87,16 @@ const article = (path: string, title: string, meta: PageMetadata) => ({
   isPartOf: { "@id": WEBSITE_ID },
 });
 
+const faqPage = (path: string, faq: NonNullable<PageMetadata["faq"]>) => ({
+  "@type": "FAQPage",
+  "@id": `${absoluteUrl(path)}#faq`,
+  mainEntity: faq.map(({ question, answer }) => ({
+    "@type": "Question",
+    name: question,
+    acceptedAnswer: { "@type": "Answer", text: answer },
+  })),
+});
+
 export const buildStructuredData = ({
   path,
   title,
@@ -106,6 +116,7 @@ export const buildStructuredData = ({
   } else {
     graph.push(breadcrumbList(path, meta?.breadcrumb ?? stripSuffix(title)));
     if (meta?.schemaType === "Article") graph.push(article(path, title, meta));
+    if (meta?.faq?.length) graph.push(faqPage(path, meta.faq));
   }
   return { "@context": "https://schema.org", "@graph": graph };
 };

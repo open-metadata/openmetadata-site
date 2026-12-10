@@ -13,6 +13,9 @@ export interface PageMetadata {
   schemaType?: "Article";
   // ISO date (YYYY-MM-DD) the page was first published.
   datePublished?: string;
+  // Question and answer pairs for FAQPage structured data (learning center articles
+  // that set `faqSchema: true`; see src/utils/faqSchema.ts).
+  faq?: { question: string; answer: string }[];
 }
 
 // Keyed by router.pathname (the file-based route, e.g. "/case-study/gorgias").

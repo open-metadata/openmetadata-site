@@ -11,6 +11,7 @@ import DetailsPageRightPanel from '@/components/learning-center/DetailsPageRight
 import { mdxComponents } from '@/components/MDXComponents'
 import { cleanMarkdownContent } from '@/utils/markdownUtils'
 import remarkArticleImages from '@/utils/remarkArticleImages'
+import { extractFaq } from '@/utils/faqSchema'
 
 const CONTENT_DIR = path.join(process.cwd(), 'content', 'learning-center')
 
@@ -72,6 +73,12 @@ export const getStaticProps: GetStaticProps = async ({ params }) => {
             ? frontmatter.date.toISOString().slice(0, 10)
             : frontmatter.date || null
 
+    // Opt-in only: articles without `faqSchema: true` get no FAQPage.
+    const faq = frontmatter.faqSchema === true ? extractFaq(cleaned) : []
+    if (frontmatter.faqSchema === true && faq.length === 0) {
+        console.warn(`learning-center/${slug}: faqSchema is on but no "## ...?" question has a paragraph under it`)
+    }
+
     return {
         props: {
             article: {
@@ -92,6 +99,7 @@ export const getStaticProps: GetStaticProps = async ({ params }) => {
                 ...(frontmatter.description && { description: frontmatter.description }),
                 ...(frontmatter.image && { image: frontmatter.image }),
                 ...(date && { datePublished: date }),
+                ...(faq.length > 0 && { faq }),
             },
         },
         revalidate: 60 * 60,
