@@ -72,6 +72,22 @@ export const LEARNING_CENTER_DATA: LearningCenterItem[] = [
         cluster: 'Data Catalog',
         resourceType: 'Articles',
     },
+    {
+        id: 8,
+        title: 'Building an Enterprise Ontology: 16 Questions Data Teams Ask',
+        image: `${IMAGE_PATH}/enterprise-ontology-faq.webp`,
+        slug: 'enterprise-ontology-faq',
+        cluster: 'Ontology and Semantics',
+        resourceType: 'Articles',
+    },
+    {
+        id: 9,
+        title: 'Semantic Layer FAQ: 14 Questions on Catalogs, BI and AI',
+        image: `${IMAGE_PATH}/semantic-layer-faq.webp`,
+        slug: 'semantic-layer-faq',
+        cluster: 'Ontology and Semantics',
+        resourceType: 'Articles',
+    },
 ]
 
 export const CATEGORY_LIST: CategoryItem[] = [
@@ -80,7 +96,7 @@ export const CATEGORY_LIST: CategoryItem[] = [
     },
     {
         header: 'Topics',
-        items: ['Metadata Management', 'Data Catalog'],
+        items: ['Metadata Management', 'Data Catalog', 'Ontology and Semantics'],
     },
     {
         header: 'Resource Types',
