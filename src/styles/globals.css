@@ -270,6 +270,33 @@ p{
     color: #000 !important;
 }
 
+/* Markdown tables (remark-gfm). The wrapper scrolls sideways on narrow screens. */
+.lc-article-body .lc-table-wrap {
+    overflow-x: auto;
+    margin: 1.5rem 0 1.75rem;
+}
+.lc-article-body .lc-table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 1rem;
+    line-height: 1.5;
+    color: #000;
+}
+.lc-article-body .lc-table th,
+.lc-article-body .lc-table td {
+    border: 1px solid #E4E4E7;
+    padding: 0.625rem 0.875rem;
+    text-align: left;
+    vertical-align: top;
+}
+.lc-article-body .lc-table thead th {
+    background: #F4F1FE;
+    font-weight: 600;
+}
+.lc-article-body .lc-table td {
+    min-width: 6rem;
+}
+
 .summit-banner-form .hs-form {
   background-color: transparent !important;
   box-shadow: none !important;

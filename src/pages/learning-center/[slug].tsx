@@ -11,6 +11,7 @@ import DetailsPageRightPanel from '@/components/learning-center/DetailsPageRight
 import { mdxComponents } from '@/components/MDXComponents'
 import { cleanMarkdownContent } from '@/utils/markdownUtils'
 import remarkArticleImages from '@/utils/remarkArticleImages'
+import remarkGfm from 'remark-gfm'
 import { extractFaq } from '@/utils/faqSchema'
 
 const CONTENT_DIR = path.join(process.cwd(), 'content', 'learning-center')
@@ -60,7 +61,9 @@ export const getStaticProps: GetStaticProps = async ({ params }) => {
     const cleaned = cleanMarkdownContent(content)
 
     const mdxSource = await serialize(cleaned, {
-        mdxOptions: { remarkPlugins: [remarkArticleImages], rehypePlugins: [] },
+        // remark-gfm renders markdown tables (without it they show as raw pipes).
+        // singleTilde off so "~20%" never becomes strikethrough.
+        mdxOptions: { remarkPlugins: [[remarkGfm, { singleTilde: false }], remarkArticleImages], rehypePlugins: [] },
     })
 
     const title =
@@ -130,7 +133,7 @@ const LearningCenterArticle = ({ article, mdxSource, isRightPanelVisible, link }
                                 : ''
                         }
                     >
-                        <div className="lg:col-span-5">
+                        <div className="lg:col-span-5 min-w-0">
                             {/* Breadcrumb */}
                             <div className="flex gap-4 text-gray-500 items-center text-sm mb-6">
                                 <ParamLink
@@ -181,6 +184,11 @@ const LearningCenterArticle = ({ article, mdxSource, isRightPanelVisible, link }
                                         ),
                                         li: ({ children }) => (
                                             <li className="lc-li">{children}</li>
+                                        ),
+                                        table: ({ children }) => (
+                                            <div className="lc-table-wrap">
+                                                <table className="lc-table">{children}</table>
+                                            </div>
                                         ),
                                         strong: ({ children }) => (
                                             <strong className="lc-strong">{children}</strong>
