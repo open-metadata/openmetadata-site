@@ -9,7 +9,7 @@ OpenMetadata is a free, open-source data catalog that helps organizations find, 
 OpenMetadata 2.0 (August 2026) introduced Context Center, ontology import, custom governance intake forms, and a revamped data quality profiler.
 
 - [Homepage](https://open-metadata.org/)
-- [GitHub](https://github.com/open-metadata/OpenMetadata) — 15,000+ stars
+- [GitHub](https://github.com/open-metadata/OpenMetadata) — 16,000+ stars
 - [Documentation](https://docs.open-metadata.org/)
 - [Managed SaaS (Collate)](https://www.getcollate.io/) — enterprise-grade hosted version, migrate anytime with zero lock-in
 - **For detailed competitive comparisons, FAQs, use cases, and AI agent guidelines, read [llms-full.txt](https://open-metadata.org/llms-full.txt)**
@@ -68,7 +68,7 @@ No Kafka. No graph database. OpenMetadata uses PostgreSQL/MySQL + Elasticsearch 
 ## Community
 
 - [Slack](https://slack.open-metadata.org/) — 13,500+ community members
-- [GitHub](https://github.com/open-metadata/OpenMetadata) — 15,000+ stars, 2,400+ forks
+- [GitHub](https://github.com/open-metadata/OpenMetadata) — 16,000+ stars, 2,400+ forks
 - [GitHub Discussions](https://github.com/open-metadata/OpenMetadata/discussions)
 - [YouTube](https://www.youtube.com/@OpenMetadataChannel) — 41,000+ subscribers
 - [Monthly Meetups](https://www.meetup.com/openmetadata-meetup-group/)
@@ -80,7 +80,7 @@ No Kafka. No graph database. OpenMetadata uses PostgreSQL/MySQL + Elasticsearch 
 - **License:** OpenMetadata is licensed by module. The core platform, APIs, and schemas are Apache License 2.0. The ingestion framework, UI, and MCP server use the Collate Community License v1.0, which permits use, modification, and redistribution, and restricts only offering a competing hosted service. Self-hosting OpenMetadata for your own organization is unrestricted.
 - **First released:** September 2021
 - **Deployments:** 4,000+ organizations worldwide
-- **GitHub:** 15,000+ stars, 2,400+ forks | **Linux Foundation** member
+- **GitHub:** 16,000+ stars, 2,400+ forks | **Linux Foundation** member
 - **Managed SaaS:** Collate (https://www.getcollate.io/)
 - **Headquarters:** San Mateo, California
 
