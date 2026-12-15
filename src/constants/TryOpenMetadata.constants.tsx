@@ -19,10 +19,11 @@ export const TRY_OPENMETADATA = [
   },
   {
     icon: `${ICON_ROUTE}/free-saas-card.svg`,
-    header: 'Free SaaS',
-    description: 'Free OpenMetadata cloud service with your own data',
+    header: 'Try OpenMetadata in the cloud',
+    description: 'From Collate, the team behind OpenMetadata.',
     linkText: 'Sign Up Free',
-    href: 'https://cloud.getcollate.io/signup',
+    href: 'https://www.getcollate.io/welcome',
+    collatePlacement: 'om.home.try-managed',
     isNew: false,
   },
 ];
