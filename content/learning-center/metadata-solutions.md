@@ -4,6 +4,7 @@ description: A metadata solution is a specialized software platform designed to 
 cluster: Metadata Management
 image: /assets/learning-center/banner/metadata-solutions.webp
 date: '2026-07-06'
+collateCta: "AI agents and governance workflows"
 ---
 
 # Metadata Solutions: Capabilities, Architecture & Use Cases

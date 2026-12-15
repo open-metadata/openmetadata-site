@@ -4,6 +4,7 @@ description: Metadata management tools centralize schemas, definitions, and owne
 cluster: Metadata Management
 image: /assets/learning-center/banner/metadata-management-tools.webp
 date: '2026-07-06'
+collateCta: "a hosted option with SLAs"
 ---
 
 # Metadata Management Tools: Buyer's Guide and 6 Solutions to Watch

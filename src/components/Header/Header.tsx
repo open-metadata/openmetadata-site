@@ -1,6 +1,7 @@
 import Image from "next/image";
 import Clients from "./Clients";
 import { BoltIcon } from "../Icons/BoltIcon";
+import CollateLink from "../CollateLink";
 import ParamLink from "../ParamLink";
 
 const Header = ({ onClick }: { onClick: () => void }) => {
@@ -24,15 +25,14 @@ const Header = ({ onClick }: { onClick: () => void }) => {
                 <img src="/assets/collate.svg" alt="Collate" className="w-5 h-5" />
               </span>
               <span>
-                Managed service via Collate —{" "}
-                <a
-                  href="https://cloud.getcollate.io/signup"
-                  target="_blank"
-                  rel="noopener"
+                Get OpenMetadata as a managed service. From Collate, the team behind OpenMetadata.{" "}
+                <CollateLink
+                  href="https://www.getcollate.io/welcome"
+                  placement="om.home.banner"
                   className="font-semibold underline underline-offset-2 hover:text-gray-200"
                 >
                   Get started free →
-                </a>
+                </CollateLink>
               </span>
             </div>
             <h1 className="text-[40px] leading-[44px] text-[#292929] font-medium lg:leading-[54px] lg:text-[50px] lg:max-w-[55%] mx-auto mt-4">

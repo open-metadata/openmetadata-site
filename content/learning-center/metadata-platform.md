@@ -4,6 +4,7 @@ description: A metadata platform is a centralized system that catalogs, manages,
 cluster: Metadata Management
 image: /assets/learning-center/banner/metadata-platform.webp
 date: '2026-07-06'
+collateCta: "a managed deployment with security certifications"
 ---
 
 # Metadata Platforms: Use Cases, Components, and 7 Notable Solutions

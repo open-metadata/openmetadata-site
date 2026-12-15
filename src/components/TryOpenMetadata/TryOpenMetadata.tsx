@@ -1,6 +1,10 @@
 import { TRY_OPENMETADATA } from "@/constants/TryOpenMetadata.constants";
 import Image from "next/image";
+import CollateLink from "../CollateLink";
 import ParamLink from "../ParamLink";
+
+const ctaClass =
+  "mt-[28px] w-full block text-center uppercase bg-[#7147E8] border-2 border-[#7147E8] text-white font-bold py-3 rounded-md lg:text-[18px] hover:no-underline hover:bg-[#6541c9]";
 
 const TryOpenMetadata = () => {
   return (
@@ -24,7 +28,7 @@ const TryOpenMetadata = () => {
 
               <Image
                 className={`${
-                  item.header === "Free SaaS"
+                  item.collatePlacement
                     ? "w-[85px] h-[75px] -mt-1"
                     : "w-[80px] h-[70px]"
                 }`}
@@ -41,12 +45,22 @@ const TryOpenMetadata = () => {
               <p className="text-[#777777] font-normal border-b mt-2 border-b-[#D0C2F7] pb-4 text-[20px] lg:-mt-2">
                 {item.description}
               </p>
-              <ParamLink
-                name={item.linkText}
-                href={item.href}
-                target="_blank"
-                className="mt-[28px] w-full block text-center uppercase bg-[#7147E8] border-2 border-[#7147E8] text-white font-bold py-3 rounded-md lg:text-[18px] hover:no-underline hover:bg-[#6541c9]"
-              />
+              {item.collatePlacement ? (
+                <CollateLink
+                  href={item.href}
+                  placement={item.collatePlacement}
+                  className={ctaClass}
+                >
+                  {item.linkText}
+                </CollateLink>
+              ) : (
+                <ParamLink
+                  name={item.linkText}
+                  href={item.href}
+                  target="_blank"
+                  className={ctaClass}
+                />
+              )}
             </div>
           ))}
         </div>

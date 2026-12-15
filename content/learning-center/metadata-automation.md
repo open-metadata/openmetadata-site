@@ -4,6 +4,7 @@ description: Metadata automation uses AI and rules-based systems to capture, cla
 cluster: Metadata Management
 image: /assets/learning-center/banner/metadata-automation.webp
 date: '2026-07-06'
+collateCta: "AI-driven metadata automation"
 ---
 
 # Metadata Automation: Process, Use Cases & Best Practices

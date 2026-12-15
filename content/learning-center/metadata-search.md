@@ -4,6 +4,7 @@ description: Metadata search finds information based on data describing other da
 cluster: Metadata Management
 image: /assets/learning-center/banner/metadata-search.webp
 date: '2026-07-06'
+collateCta: "natural-language search and AI chat"
 ---
 
 # Metadata Search: How It Works, Types & Best Practices
