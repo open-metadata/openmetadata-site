@@ -28,7 +28,7 @@ const Header = ({ onClick }: { onClick: () => void }) => {
                 <a
                   href="https://cloud.getcollate.io/signup"
                   target="_blank"
-                  rel="noopener noreferrer"
+                  rel="noopener"
                   className="font-semibold underline underline-offset-2 hover:text-gray-200"
                 >
                   Get started free →
