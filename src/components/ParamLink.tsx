@@ -28,7 +28,7 @@ const ParamLink = ({ name, href, target = "_self", className, children }: ParamL
       href={mergeParams(href, searchParams)}
       prefetch={false}
       target={target}
-      rel="noopener noreferrer"
+      rel="noopener"
       aria-label={name}
       className={className}
     >
