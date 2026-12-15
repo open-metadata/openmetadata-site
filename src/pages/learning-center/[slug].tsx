@@ -8,6 +8,7 @@ import Image from 'next/image'
 import FooterDev from '@/components/FooterDev/FooterDev'
 import ParamLink from '@/components/ParamLink'
 import DetailsPageRightPanel from '@/components/learning-center/DetailsPageRightPanel'
+import CollateCta from '@/components/learning-center/CollateCta'
 import { mdxComponents } from '@/components/MDXComponents'
 import { cleanMarkdownContent } from '@/utils/markdownUtils'
 import remarkArticleImages from '@/utils/remarkArticleImages'
@@ -23,6 +24,7 @@ interface Article {
     date: string | null
     author: string | null
     cluster: string
+    collateCta: string | null
 }
 
 interface Props {
@@ -91,6 +93,7 @@ export const getStaticProps: GetStaticProps = async ({ params }) => {
                 date,
                 author: frontmatter.author || null,
                 cluster: frontmatter.cluster || '',
+                collateCta: frontmatter.collateCta || null,
             },
             mdxSource,
             isRightPanelVisible: frontmatter.isRightPanelVisible ?? true,
@@ -215,6 +218,9 @@ const LearningCenterArticle = ({ article, mdxSource, isRightPanelVisible, link }
                                     }}
                                 />
                             </div>
+                            {article.collateCta && (
+                                <CollateCta feature={article.collateCta} slug={article.slug} />
+                            )}
                         </div>
 
                         {isRightPanelVisible && (

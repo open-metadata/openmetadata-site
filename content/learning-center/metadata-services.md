@@ -4,6 +4,7 @@ description: A metadata service provides structured information about resources 
 cluster: Metadata Management
 image: /assets/learning-center/banner/metadata-services.webp
 date: '2026-07-06'
+collateCta: "managed hosting and support"
 ---
 
 # Metadata Services: 7 Key Capabilities and 6 Notable Solutions
