@@ -4,6 +4,7 @@ description: 'OpenMetadata ships quality monitoring, governance workflows, and a
 cluster: Data Catalog
 image: /assets/learning-center/banner/openmetadata-vs-datahub.webp
 date: '2026-11-10'
+collateCta: "a managed deployment"
 ---
 
 # OpenMetadata vs DataHub: When Is OpenMetadata a Better Fit?

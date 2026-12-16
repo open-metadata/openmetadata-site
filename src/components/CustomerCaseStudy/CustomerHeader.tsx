@@ -70,7 +70,7 @@ const CustomerHeader = ({ customerHeader, highlights }: CustomerHeaderProps) => 
                             <a
                                 href={customerHeader.attribution.linkUrl}
                                 target="_blank"
-                                rel="noopener noreferrer"
+                                rel="noopener"
                                 className="text-[#7147E8] hover:underline"
                             >
                                 {customerHeader.attribution.linkText}

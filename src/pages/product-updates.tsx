@@ -308,7 +308,7 @@ const ProductUpdates = ({ versions, versionData }: ProductUpdatesProps) => {
               <a
                 href="/api/product-updates/rss.xml"
                 target="_blank"
-                rel="noopener noreferrer"
+                rel="noopener"
                 className="inline-flex items-center justify-center w-10 h-10 md:w-12 md:h-12 rounded-full bg-[#F1EDFD] hover:bg-[#E2DAFA] transition-colors"
                 title="Subscribe to RSS Feed"
               >
