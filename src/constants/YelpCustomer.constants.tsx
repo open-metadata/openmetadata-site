@@ -19,13 +19,8 @@ export const YELP_CUSTOMER_HIGHLIGHTS = [
     },
     {
         id: 2,
-        count: '95.2%',
-        description: "payload reduction from search optimization Yelp contributed"
-    },
-    {
-        id: 3,
-        count: '7.8x',
-        description: "faster search latency in Yelp's production deployment"
+        count: '~80%',
+        description: "smaller search payloads, and the tokens agents burn on them"
     }
 ];
 
@@ -114,7 +109,7 @@ export const YELP_CUSTOMER_CHALLENGES = [
             },
             {
                 header: 'Contributing back to the community',
-                description: `Yelp's first upstream contributions to OpenMetadata were search-performance improvements, including an option to omit source fields from search previews that cut response payloads by 95.2% and improved median latency 7.8x (17.8x at P99). In Yelp's production deployment, excluding query bodies took responses from 1.188s to 0.377s and payloads from 5.68MB to 1.13MB. They also contributed OpenLineage support for Spark pipelines. The read-only MCP server is Yelp's own internal build. It is this ecosystem of community contributions to the open source project that has helped OpenMetadata grow and innovate.`,
+                description: `Yelp's first upstream contributions to OpenMetadata were OpenLineage support for Spark pipelines and search-performance optimizations that trim oversized payloads. The read-only MCP server is Yelp's own internal build. It is this ecosystem of community contributions to the open source project that has helped OpenMetadata grow and innovate.`,
             },
             {
                 header: 'Going from search to data foundation',
