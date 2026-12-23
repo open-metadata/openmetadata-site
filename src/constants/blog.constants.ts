@@ -12,10 +12,14 @@ export const BLOG_DESCRIPTION = "News, releases, and ideas from the OpenMetadata
 
 export const POST_COUNT_PER_PAGE = 6;
 
-// Show the author name and photo on post pages. Off while imported posts still carry
-// the import's default author: turn back on once real authors are remapped in Hashnode.
+// Show the author name and photo on post pages.
 // Author data stays in the page props; JSON-LD credits the organization either way.
-export const BLOG_SHOW_AUTHOR = false;
+export const BLOG_SHOW_AUTHOR = true;
+
+// Hashnode account that imported the old posts. Posts still under it have an original
+// author with no Hashnode account, so they show BLOG_DEFAULT_AUTHOR and the logo.
+export const BLOG_IMPORT_AUTHOR_USERNAME = "ercule-team";
+export const BLOG_DEFAULT_AUTHOR = "OpenMetadata team";
 
 export const BLOG_POSTS_GRID_ID = "blog-posts";
 
@@ -151,6 +155,7 @@ query PostDetails_${Date.now()}($slug: String!) {
       brief
       author {
         name
+        username
         profilePicture
       }
       publishedAt
