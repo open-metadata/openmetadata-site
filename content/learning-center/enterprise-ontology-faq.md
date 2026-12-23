@@ -162,7 +162,7 @@ Use a graph view. A flat list of terms hides the relationships that make an onto
 
 Useful views include one view per domain, a hierarchy view for following parent and child terms, and a cross-domain view that shows only the links between domains.
 
-OpenMetadata's [Ontology Explorer](https://docs.open-metadata.org/v2.1.x/how-to-guides/data-governance/ontology) renders the glossary as an interactive graph, with Overview, Hierarchy and Cross Glossary modes, a toggle that shows the data assets tagged with each term, and export to PNG or SVG. It is a Beta feature.
+OpenMetadata's [Ontology Explorer](https://docs.open-metadata.org/v2.1.x/how-to-guides/data-governance/ontology) renders the glossary as an interactive graph, with Overview, Hierarchy and Cross Glossary modes, a toggle that shows the data assets tagged with each term, and export to PNG or SVG.
 
 ## What tools do you need to build an enterprise ontology?
 
