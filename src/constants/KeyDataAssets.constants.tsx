@@ -22,6 +22,21 @@ export const TABS = [
     },
   },
   {
+    name: "Context Center",
+    icon: SearchIcon,
+    useCases: {
+      header: "Give people and AI the same company knowledge",
+      description:
+        "A table name doesn't explain a retention policy or how your team defines revenue. Context Center keeps that knowledge next to your data catalog, where people can read it and AI assistants can find it through MCP.",
+      imgSrc: "/assets/context-center.webp",
+      cases: [
+        "Articles and documents for policies, runbooks, and guides",
+        "Memories for short facts, definitions, and preferences",
+        "AI Context rules that select metadata for each persona",
+      ],
+    },
+  },
+  {
     name: "Discovery",
     icon: SearchIcon,
     useCases: {
