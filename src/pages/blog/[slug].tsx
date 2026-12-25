@@ -8,6 +8,7 @@ import CoverImage from "@/components/blog/CoverImage";
 import KeepReading from "@/components/blog/KeepReading";
 import LeftPanel from "@/components/blog/LeftPanel";
 import {
+  BLOG_DEFAULT_AUTHOR,
   BLOG_SHOW_AUTHOR,
   BLOG_TITLE,
   HASHNODE_MAX_PAGE_SIZE,
@@ -173,7 +174,7 @@ const BlogPostPage = ({ post, html, toc }: Props) => {
                   />
                 )}
                 <span className="text-lg font-medium text-black">
-                  {post.author?.name ?? "OpenMetadata"}
+                  {post.author?.name ?? BLOG_DEFAULT_AUTHOR}
                 </span>
               </div>
             )}

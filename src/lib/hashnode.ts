@@ -1,6 +1,7 @@
 import { PHASE_PRODUCTION_BUILD } from "next/constants";
 import {
   BLOG_FEATURED_SLUGS,
+  BLOG_IMPORT_AUTHOR_USERNAME,
   BLOG_TAG_LABEL_OVERRIDES,
   HASHNODE_API_URL,
   HASHNODE_FEATURED_POSTS_QUERY,
@@ -403,7 +404,7 @@ export const getPostBySlug = async (slug: string): Promise<BlogPostDetails | nul
     coverImage: post.coverImage?.url ?? null,
     brief: post.brief ?? null,
     markdown: post.content?.markdown ?? "",
-    author: post.author
+    author: post.author && post.author.username !== BLOG_IMPORT_AUTHOR_USERNAME
       ? { name: post.author.name, profilePicture: post.author.profilePicture ?? null }
       : null,
     tags: post.tags || [],

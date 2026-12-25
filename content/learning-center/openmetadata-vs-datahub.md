@@ -17,7 +17,7 @@ On all three, OpenMetadata is the stronger answer, and DataHub's own documentati
 
 - DataHub's own comparison pages mark quality monitoring, governance workflows, and fine-grained access control as Cloud-only. OpenMetadata ships all of that in open source today.
 - OpenMetadata runs on a simpler stack: Postgres or MySQL plus a search index, with no Kafka to operate. That difference shows up directly in setup time and ongoing cost.
-- The controls essential for enterprise procurement–SCIM (System for Cross-domain Identity Management), OIDC (OpenID Connect) role sync, approval workflows, and standards-based metadata–are already open-source features in OpenMetadata, not upsells.
+- The controls essential for enterprise procurement–OIDC (OpenID Connect) role sync, approval workflows, and standards-based metadata–are already open-source features in OpenMetadata, not upsells.
 - Our community innovation and release velocity have led us to now pass DataHub in GitHub stars.
 - DataHub still makes sense for a team that specifically wants a streaming metadata bus or needs every component under Apache 2.0.
 
@@ -52,7 +52,7 @@ For a platform team, the choice is standing up one more Postgres instance versus
 
 ## Enterprise Fit, Argument by Argument
 
-Identity and provisioning live in the open-source build. In OpenMetadata 2.0, we moved SCIM provisioning into Settings, under Team and Users, and in 2.0.2 we fixed SSO role sync so changes made at the identity provider now flow through at the OIDC callback. SCIM, OIDC role sync, and search-scoped RBAC are all in OSS; [DataHub's own matrix](https://docs.datahub.com/docs/managed-datahub/managed-datahub-overview) lists fine-grained access control as Cloud-only.
+Single sign-on and role sync live in the open-source build. In OpenMetadata 2.0.2, we fixed SSO role sync so changes made at the identity provider now flow through at the OIDC callback. OIDC role sync and search-scoped RBAC are both in OSS; SCIM (System for Cross-domain Identity Management) provisioning is available in Collate, the managed service built on OpenMetadata. [DataHub's own matrix](https://docs.datahub.com/docs/managed-datahub/managed-datahub-overview) lists fine-grained access control as Cloud-only.
 
 The governance workflow engine is in OSS too. [DataHub puts compliance forms, change proposals, access request workflows](https://docs.datahub.com/docs/managed-datahub/managed-datahub-overview), and action workflows behind Cloud, while our intake forms, tasks, and announcements stay open-source, with the 2.0 release confirming automatic carryover on upgrade. For a regulated industry, approval workflows and certification are the governance product, not an add-on fee. At Collate, we package the same capability through [governance workflows and approval gates](https://www.getcollate.io/data-governance) for teams that want it managed.
 
@@ -101,7 +101,7 @@ DataHub remains the right choice for a team that specifically wants a streaming 
 
 ## Summary
 
-OpenMetadata is the better fit for most enterprise evaluations because the open-source edition already contains the capabilities DataHub reserves for Cloud: native quality monitoring, alerting to Slack and Teams, governance workflows with intake forms, fine-grained and search-scoped RBAC, SCIM and SSO role sync, ODCS data contracts, OWL ontology import, and an MCP server that ships on with authentication built in. The platform runs on a smaller stack: Postgres or MySQL plus a search index, with no Kafka to deal with. Monthly releases carry named security fixes, and the whole system is built on JSON Schema and W3C standards that enterprise governance teams already use. DataHub remains the right pick for teams that want a streaming metadata bus and plan to operate it themselves.
+OpenMetadata is the better fit for most enterprise evaluations because the open-source edition already contains the capabilities DataHub reserves for Cloud: native quality monitoring, alerting to Slack and Teams, governance workflows with intake forms, fine-grained and search-scoped RBAC, SSO role sync, ODCS data contracts, OWL ontology import, and an MCP server that ships on with authentication built in. The platform runs on a smaller stack: Postgres or MySQL plus a search index, with no Kafka to deal with. Monthly releases carry named security fixes, and the whole system is built on JSON Schema and W3C standards that enterprise governance teams already use. DataHub remains the right pick for teams that want a streaming metadata bus and plan to operate it themselves.
 
 ## FAQs
 
@@ -109,7 +109,7 @@ OpenMetadata is the better fit for most enterprise evaluations because the open-
 
 **Does OpenMetadata require Kafka or a graph database to run in production?** No. OpenMetadata runs on MySQL 8.0.42 or newer, or Postgres 15 or newer, plus Elasticsearch 9.x or OpenSearch 3.x, with no Kafka and no separate graph database. DataHub, by contrast, requires Kafka for its streaming architecture, which adds a cluster and a consumer-lag problem that someone on a platform team has to own.
 
-**Can OpenMetadata handle SSO, SCIM, and fine-grained RBAC without a paid tier?** Yes. SCIM provisioning, OIDC role sync at the identity provider, and search-scoped RBAC all ship in the open-source build, and OpenMetadata 2.0.2 fixed a bug so SSO role changes now sync automatically. DataHub's own feature matrix lists fine-grained access control as a Cloud-only capability.
+**Can OpenMetadata handle SSO, SCIM, and fine-grained RBAC without a paid tier?** SSO and RBAC, yes. OIDC role sync at the identity provider and search-scoped RBAC ship in the open-source build, and OpenMetadata 2.0.2 fixed a bug so SSO role changes now sync automatically. SCIM provisioning is not in the open-source build; it is available in Collate. DataHub's own feature matrix lists fine-grained access control as a Cloud-only capability.
 
 **How do OpenMetadata and DataHub differ on data contracts and governance workflows in the open-source edition?** We ship ODCS 3.1 data contracts with import and export, plus custom intake forms, tasks, and workflows for certification and ownership assignment, all in OSS. DataHub Core includes data contracts, but enforcement, assertion monitoring, circuit breakers, notifications, compliance forms, and change proposals stay locked behind Cloud.
 
