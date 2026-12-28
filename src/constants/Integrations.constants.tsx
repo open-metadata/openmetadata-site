@@ -14,6 +14,30 @@ export const INTEGRATION_SERVICES = [
     connector: 'Database',
     services: [
       {
+        href: 'https://docs.open-metadata.org/latest/connectors/database/unity-catalog',
+        src: '/assets/services/databrick.webp',
+        alt: 'service-unity-catalog',
+        name: 'Unity Catalog',
+      },
+      {
+        href: 'https://docs.open-metadata.org/latest/connectors/database/questdb',
+        src: '/assets/services/questdb.png',
+        alt: 'service-questdb',
+        name: 'QuestDB',
+      },
+      {
+        href: 'https://docs.open-metadata.org/latest/connectors/database/iomete',
+        src: '/assets/services/iomete.webp',
+        alt: 'service-iomete',
+        name: 'IOMETE',
+      },
+      {
+        href: 'https://docs.open-metadata.org/latest/connectors/database/bigtable',
+        src: '/assets/services/bigtable.webp',
+        alt: 'service-bigtable',
+        name: 'BigTable',
+      },
+      {
         href: 'https://docs.open-metadata.org/latest/connectors/database/adls-datalake',
         src: '/assets/services/adls.webp',
         alt: 'service-adls',
@@ -302,13 +326,13 @@ export const INTEGRATION_SERVICES = [
         name: 'Vertica',
       },
       {
-        href: 'https://docs.open-metadata.org/latest/connectors/database/pinotdb ',
+        href: 'https://docs.open-metadata.org/latest/connectors/database/pinotdb',
         src: '/assets/services/pinot.png',
         alt: 'service-pinot',
         name: 'Pinot DB',
       },
       {
-        href: 'https://docs.open-metadata.org/latest/connectors/database/sqlite ',
+        href: 'https://docs.open-metadata.org/latest/connectors/database/sqlite',
         src: '/assets/services/sqllite.webp',
         alt: 'service-sqlite',
         name: 'SQLite',
@@ -331,7 +355,7 @@ export const INTEGRATION_SERVICES = [
     connector: 'Messaging',
     services: [
       {
-        href: 'https://docs.open-metadata.org/latest/connectors/messaging',
+        href: 'https://docs.open-metadata.org/latest/connectors/messaging/pubsub',
         src: '/assets/services/google-pub.svg',
         alt: 'service-google-pub',
         name: 'Google Pub/Sub',
@@ -366,6 +390,30 @@ export const INTEGRATION_SERVICES = [
     connector: 'Dashboard',
     services: [
       {
+        href: 'https://docs.open-metadata.org/latest/connectors/dashboard/qlikcloud',
+        src: '/assets/services/qlikcloud.webp',
+        alt: 'service-qlikcloud',
+        name: 'Qlik Cloud',
+      },
+      {
+        href: 'https://docs.open-metadata.org/latest/connectors/dashboard/microstrategy',
+        src: '/assets/services/microstrategy.webp',
+        alt: 'service-microstrategy',
+        name: 'MicroStrategy',
+      },
+      {
+        href: 'https://docs.open-metadata.org/latest/connectors/dashboard/hex',
+        src: '/assets/services/hex.webp',
+        alt: 'service-hex',
+        name: 'Hex',
+      },
+      {
+        href: 'https://docs.open-metadata.org/latest/connectors/dashboard/domo-dashboard',
+        src: '/assets/services/service-icon-domo.webp',
+        alt: 'service-domo-dashboard',
+        name: 'Domo Dashboards',
+      },
+      {
         href: 'https://docs.open-metadata.org/latest/connectors/dashboard/grafana',
         src: '/assets/services/grafana.png',
         alt: 'service-grafana',
@@ -385,7 +433,7 @@ export const INTEGRATION_SERVICES = [
       },
       {
         name: 'Lightdash',
-        href: 'https://docs.open-metadata.org/latest/connectors/dashboard',
+        href: 'https://docs.open-metadata.org/latest/connectors/dashboard/lightdash',
         src: '/assets/services/lightdash.webp',
         alt: 'service-lightdash',
       },
@@ -460,6 +508,36 @@ export const INTEGRATION_SERVICES = [
   {
     connector: 'Pipeline',
     services: [
+      {
+        href: 'https://docs.open-metadata.org/latest/connectors/pipeline/openlineage',
+        src: '/assets/services/openlineage.png',
+        alt: 'service-openlineage',
+        name: 'OpenLineage',
+      },
+      {
+        href: 'https://docs.open-metadata.org/latest/connectors/pipeline/kafkaconnect',
+        src: '/assets/services/kafka.webp',
+        alt: 'service-kafkaconnect',
+        name: 'Kafka Connect',
+      },
+      {
+        href: 'https://docs.open-metadata.org/latest/connectors/pipeline/glue-pipeline',
+        src: '/assets/services/glue.webp',
+        alt: 'service-glue-pipeline',
+        name: 'Glue Pipelines',
+      },
+      {
+        href: 'https://docs.open-metadata.org/latest/connectors/pipeline/domo-pipeline',
+        src: '/assets/services/service-icon-domo.webp',
+        alt: 'service-domo-pipeline',
+        name: 'Domo Pipelines',
+      },
+      {
+        href: 'https://docs.open-metadata.org/latest/connectors/pipeline/databricks-pipeline',
+        src: '/assets/services/databrick.webp',
+        alt: 'service-databricks-pipeline',
+        name: 'Databricks Pipelines',
+      },
       {
         href: 'https://docs.open-metadata.org/latest/connectors/pipeline',
         src: '/assets/services/fabric-pipeline.svg',
@@ -578,7 +656,7 @@ export const INTEGRATION_SERVICES = [
     connector: 'Drive',
     services: [
       {
-        href: 'https://docs.open-metadata.org/latest/connectors/drive',
+        href: 'https://docs.open-metadata.org/latest/connectors/drive/googledrive',
         src: '/assets/services/drive.webp',
         alt: 'service-drive',
         name: 'Google Drive',
@@ -594,6 +672,12 @@ export const INTEGRATION_SERVICES = [
   {
     connector: 'Metadata',
     services: [
+      {
+        href: 'https://docs.open-metadata.org/latest/connectors/metadata/purview',
+        src: '/assets/services/purview.webp',
+        alt: 'service-purview',
+        name: 'Microsoft Purview',
+      },
       {
         href: 'https://docs.open-metadata.org/latest/connectors/metadata/amundsen',
         src: '/assets/services/amundsen.webp',
