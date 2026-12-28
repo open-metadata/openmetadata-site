@@ -1,20 +1,15 @@
 // Features each connector supports, copied from the availableFeatures list on its
 // OpenMetadata 2.1 docs page. Keyed by the docs path after /connectors/.
-// Exception: the docs list Owners for Snowflake and Lightdash, but those connectors
-// don't import owners in 2.1.2, so it's left out here.
+// Exception: the docs list Owners for Snowflake, but the connector doesn't import
+// owners in 2.1.2, so it's left out here.
 export const CONNECTOR_FEATURES: Record<string, string[]> = {
   "api/rest": ["API Endpoint", "Request Schema", "Response Schema"],
-  "dashboard/domo-dashboard": ["Dashboards", "Charts", "Owners"],
   "dashboard/grafana": ["Dashboards", "Charts", "Owners", "Tags", "Lineage"],
-  "dashboard/hex": ["Dashboards", "Charts", "Datamodels", "Lineage", "Column Lineage", "Owners", "Tags"],
-  "dashboard/lightdash": ["Dashboards", "Charts", "Datamodels", "Lineage"],
   "dashboard/looker": ["Dashboards", "Charts", "Owners", "Datamodels", "Projects", "Lineage", "Usage"],
   "dashboard/metabase": ["Dashboards", "Charts", "Lineage", "Projects", "Owners"],
-  "dashboard/microstrategy": ["Dashboards", "Charts", "Owners", "Datamodels", "Lineage"],
   "dashboard/mode": ["Dashboards", "Charts", "Lineage", "Column-level Lineage", "Datamodels", "Owners"],
   "dashboard/omni": ["Dashboards", "Charts", "Datamodels", "Lineage", "Owners", "Projects"],
   "dashboard/powerbi": ["Dashboards", "Charts", "Datamodels", "Projects", "Lineage", "Column Lineage", "Owners"],
-  "dashboard/qlikcloud": ["Projects", "Dashboards", "Charts", "Datamodels", "Lineage", "Column Lineage"],
   "dashboard/qliksense": ["Dashboards", "Charts", "Datamodels", "Lineage", "Column Lineage"],
   "dashboard/quicksight": ["Dashboards", "Charts", "Lineage", "Datamodels"],
   "dashboard/redash": ["Dashboards", "Charts", "Lineage", "Owners", "Tags"],
@@ -27,7 +22,6 @@ export const CONNECTOR_FEATURES: Record<string, string[]> = {
   "database/athena": ["Metadata", "Query Usage", "Lineage", "Column-level Lineage", "Data Profiler", "Auto-Classification", "Data Quality", "Tags", "dbt", "Sample Data", "Iceberg Table Support"],
   "database/azuresql": ["Metadata", "Query Usage", "Lineage", "Column-level Lineage", "Data Profiler", "Data Quality", "dbt", "Sample Data", "Auto-Classification"],
   "database/bigquery": ["Metadata", "Query Usage", "Lineage", "Column-level Lineage", "Data Profiler", "Data Quality", "dbt", "Tags", "Stored Procedures", "Sample Data", "Auto-Classification"],
-  "database/bigtable": ["Metadata"],
   "database/cassandra": ["Metadata"],
   "database/clickhouse": ["Metadata", "Query Usage", "Lineage", "Column-level Lineage", "Data Profiler", "Data Quality", "dbt", "Sample Data", "Auto-Classification"],
   "database/clickzetta": ["Metadata", "Query Usage", "Lineage", "Column-level Lineage", "Data Profiler", "Data Quality", "dbt", "Sample Data", "Auto-Classification"],
@@ -47,7 +41,6 @@ export const CONNECTOR_FEATURES: Record<string, string[]> = {
   "database/greenplum": ["Metadata", "Data Profiler", "Data Quality", "dbt", "View Lineage", "Sample Data", "Auto-Classification"],
   "database/hive": ["Metadata", "Data Profiler", "Data Quality", "View Lineage", "View Column-level Lineage", "dbt", "Sample Data", "Auto-Classification"],
   "database/impala": ["Metadata", "Data Profiler", "Data Quality", "dbt", "View Lineage", "View Column-level Lineage", "Sample Data", "Auto-Classification"],
-  "database/iomete": ["Metadata", "Data Profiler", "Data Quality", "dbt", "View Lineage", "View Column-level Lineage", "Sample Data", "Auto-Classification"],
   "database/mariadb": ["Metadata", "Data Profiler", "Data Quality", "dbt", "View Lineage", "View Column-level Lineage", "Sample Data", "Auto-Classification"],
   "database/mongodb": ["Metadata", "Data Profiler", "Sample Data", "Auto-Classification"],
   "database/mssql": ["Metadata", "Query Usage", "Data Profiler", "Data Quality", "dbt", "Lineage", "Column-level Lineage", "Stored Procedures", "Sample Data", "Auto-Classification"],
@@ -57,7 +50,6 @@ export const CONNECTOR_FEATURES: Record<string, string[]> = {
   "database/pinotdb": ["Metadata", "Data Profiler", "Data Quality", "dbt", "View Lineage", "View Column-level Lineage", "Sample Data", "Auto-Classification"],
   "database/postgres": ["Metadata", "Query Usage", "Data Profiler", "Data Quality", "dbt", "Lineage", "Column-level Lineage", "Owners", "Tags", "Stored Procedures", "Sample Data", "Auto-Classification"],
   "database/presto": ["Metadata", "Data Profiler", "Data Quality", "dbt", "Sample Data", "Auto-Classification"],
-  "database/questdb": ["Metadata", "View Lineage"],
   "database/redshift": ["Metadata", "Query Usage", "Data Profiler", "Data Quality", "dbt", "Lineage", "Column-level Lineage", "Stored Procedures", "Sample Data", "Auto-Classification"],
   "database/s3-datalake": ["Metadata", "Data Profiler", "Data Quality", "Sample Data", "Auto-Classification"],
   "database/salesforce": ["Metadata"],
@@ -71,34 +63,25 @@ export const CONNECTOR_FEATURES: Record<string, string[]> = {
   "database/teradata": ["Metadata", "Data Profiler", "View Lineage", "View Column-level Lineage", "Query Usage", "Sample Data", "Auto-Classification"],
   "database/timescale": ["Metadata", "Query Usage", "Data Profiler", "Data Quality", "dbt", "Lineage", "Column-level Lineage", "Owners", "Tags", "Stored Procedures", "Sample Data", "Auto-Classification"],
   "database/trino": ["Metadata", "Query Usage", "Data Profiler", "Data Quality", "Lineage", "Column-level Lineage", "dbt", "Sample Data", "Auto-Classification"],
-  "database/unity-catalog": ["Metadata", "Query Usage", "Data Profiler", "Data Quality", "Lineage", "Column-level Lineage", "dbt", "Sample Data", "Owners", "Tags", "Auto-Classification"],
   "database/vertica": ["Metadata", "Query Usage", "Data Profiler", "Data Quality", "Lineage", "Column-level Lineage", "dbt", "Sample Data", "Auto-Classification"],
-  "drive/googledrive": ["Metadata", "Owners", "Sample Data"],
   "drive/sftp": ["Metadata"],
   "messaging/kafka": ["Topics", "Sample Data", "Consumer Groups", "Auto-Classification"],
   "messaging/kinesis": ["Topics", "Sample Data", "Auto-Classification"],
   "messaging/nats": ["Topics", "Sample Data"],
-  "messaging/pubsub": ["Topics", "Auto-Classification"],
   "messaging/redpanda": ["Topics", "Sample Data", "Consumer Groups", "Data Transform Lineage", "Auto-Classification"],
   "metadata/alationsink": ["Metadata"],
   "metadata/amundsen": ["Metadata"],
   "metadata/atlas": ["Metadata"],
-  "metadata/purview": ["Descriptions", "Owners", "Tags", "Glossaries", "Domains", "Data Products", "Lineage", "Data Quality", "Data Contracts", "Custom Properties"],
   "ml-model/mlflow": ["ML Features", "Hyperparameters", "ML Store"],
   "ml-model/sagemaker": ["ML Store"],
   "pipeline/airbyte": ["Pipelines", "Pipeline Status", "Lineage"],
   "pipeline/airflow": ["Pipelines", "Pipeline Status", "Lineage", "Owners", "Usage"],
   "pipeline/dagster": ["Pipelines", "Pipeline Status", "Tags", "Usage", "Lineage"],
   "pipeline/data360-pipeline": ["Pipelines", "Pipeline Status", "Lineage", "Tags"],
-  "pipeline/databricks-pipeline": ["Pipelines", "Pipeline Status", "Usage", "Lineage"],
   "pipeline/dbtcloud": ["Pipelines", "Pipeline Status", "Lineage", "Usage"],
-  "pipeline/domo-pipeline": ["Pipelines", "Pipeline Status", "Lineage", "Usage"],
   "pipeline/fivetran": ["Pipelines", "Pipeline Status", "Lineage", "Usage"],
   "pipeline/flink": ["Pipelines", "Pipeline Status", "Usage"],
-  "pipeline/glue-pipeline": ["Pipelines", "Pipeline Status", "Usage", "Lineage"],
-  "pipeline/kafkaconnect": ["Pipelines", "Pipeline Status", "Lineage", "Usage"],
   "pipeline/nifi": ["Pipelines", "Usage", "Lineage", "Pipeline Status"],
-  "pipeline/openlineage": ["Pipelines", "Lineage", "Usage"],
   "pipeline/prefect": ["Pipelines", "Pipeline Status", "Lineage", "Tags"],
   "pipeline/spline": ["Pipelines", "Pipeline Status", "Usage"],
   "pipeline/tableau-pipeline": ["Pipelines", "Pipeline Status", "Lineage", "Owners", "Tags"],
@@ -121,4 +104,4 @@ export const CONNECTOR_FILTERS: { label: string; matches: RegExp }[] = [
 ];
 
 export const getConnectorFeatures = (href = ""): string[] =>
-  CONNECTOR_FEATURES[href.split("/connectors/")[1] ?? ""] ?? [];
+  CONNECTOR_FEATURES[href.split("/connectors/")[1]?.trim() ?? ""] ?? [];
