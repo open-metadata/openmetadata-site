@@ -40,9 +40,9 @@ const loadGtm = () => {
   document.head.appendChild(script);
 };
 
-const DEFAULT_TITLE = "OpenMetadata: #1 Open Source Context Layer";
+const DEFAULT_TITLE = "OpenMetadata: #1 Open Source Context Platform";
 const DEFAULT_DESCRIPTION =
-  "OpenMetadata is the open-source AI context layer — powered by metadata, semantics, and memory that give people and AI a shared, rich understanding of your data. Built by the founders of Apache Hadoop, Apache Atlas, and Uber Databook. The unified platform for data cataloging, discovery, quality, observability, governance, lineage, collaboration & more.";
+  "OpenMetadata is the #1 open-source context platform, powered by metadata, meaning, and memory that give people and AI agents a shared understanding of your data. Built by the founders of Apache Hadoop, Apache Atlas, and Uber Databook. The unified platform for data cataloging, discovery, quality, observability, governance, lineage, collaboration & more.";
 
 export default function App({ Component, pageProps }: AppProps) {
   const router = useRouter();
