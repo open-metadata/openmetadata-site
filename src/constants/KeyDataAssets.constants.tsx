@@ -37,6 +37,21 @@ export const TABS = [
     },
   },
   {
+    name: "Ontology",
+    icon: GovernanceIcon,
+    useCases: {
+      header: "Show how your business terms connect",
+      description:
+        "A glossary defines net revenue. An ontology also records that it is calculated from gross sales, refunds, and discounts. People can follow those links in Ontology Explorer, and AI assistants can read them through MCP.",
+      imgSrc: "/assets/ontology.webp",
+      cases: [
+        "Typed relationships between terms, such as \"calculated from\" and \"part of\"",
+        "Ontology Explorer to view terms, their relationships, and linked data assets",
+        "Optional RDF knowledge graph to query your catalog with SPARQL",
+      ],
+    },
+  },
+  {
     name: "Lineage",
     icon: FingerPrintIcon,
     useCases: {
