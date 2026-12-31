@@ -46,7 +46,7 @@ export const PAGE_METADATA: Record<string, PageMetadata> = {
       "Stay updated with the latest features, improvements, and changes in OpenMetadata",
   },
   "/mcp": {
-    title: "OpenMetadata: Now with MCP Server",
+    title: "MCP Server for Your Metadata | OpenMetadata",
     description:
       "OpenMetadata's built-in MCP server lets Claude, Cursor and other MCP clients read and act on your metadata, using the same roles and policies as the OpenMetadata APIs.",
   },
